@@ -1,5 +1,5 @@
 import { db } from '@/data/db/client';
-import { accounts, budgets, categories, loans, payments, persons, recurringRules } from '@/data/db/schema';
+import { accounts, budgets, categories, goalContributions, goals, loans, payments, persons, recurringRules } from '@/data/db/schema';
 import { useAppLock } from '@/features/lock';
 import { BackupPreferences } from '@/platform/backup/backup-preferences';
 import { GoogleDriveService } from '@/platform/drive/google-drive';
@@ -50,6 +50,8 @@ export function useEraseEverything() {
     // callback is not async: the expo-sqlite driver commits an async callback at its first await.
     db.transaction((tx) => {
       tx.delete(budgets).run();
+      tx.delete(goalContributions).run();
+      tx.delete(goals).run();
       tx.delete(payments).run();
       tx.delete(recurringRules).run();
       tx.delete(loans).run();

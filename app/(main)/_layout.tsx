@@ -29,6 +29,8 @@ export default function StackLayout() {
         <Stack.Screen name="loans/[id]/edit" options={SHEET_ROUTE} />
         <Stack.Screen name="budgets/new" options={SHEET_ROUTE} />
         <Stack.Screen name="budgets/[id]/edit" options={SHEET_ROUTE} />
+        <Stack.Screen name="goals/new" options={SHEET_ROUTE} />
+        <Stack.Screen name="goals/[id]/edit" options={SHEET_ROUTE} />
         <Stack.Screen name="recurring/[id]/edit" options={SHEET_ROUTE} />
         <Stack.Screen name="settings/pin" options={SHEET_ROUTE} />
         <Stack.Screen name="backup" />

@@ -85,6 +85,15 @@ const recurring = {
   count: () => [...recurring.all, 'count'] as const,
 };
 
+const goals = {
+  all: ['goals'] as const,
+  lists: () => [...goals.all, 'list'] as const,
+  /** `month` (YYYY-MM) is the one in progress, so what went in last month is not shown as this month's. */
+  list: (month: string) => [...goals.lists(), month] as const,
+  /** What went into one goal, month by month. */
+  months: (id: number) => [...goals.all, 'months', id] as const,
+};
+
 const backup = {
   all: ['backup'] as const,
   account: () => [...backup.all, 'account'] as const,
@@ -94,7 +103,7 @@ const backup = {
   autoBackupSwitch: () => [...backup.all, 'auto-backup-switch'] as const,
 };
 
-export const QUERY_KEYS = { accounts, categories, transactions, persons, dashboard, reports, search, analytics, loans, budgets, recurring, backup } as const;
+export const QUERY_KEYS = { accounts, categories, transactions, persons, dashboard, reports, search, analytics, loans, budgets, recurring, goals, backup } as const;
 
 /**
  * Every query family read from the financial tables. Payments, accounts, categories, persons and
@@ -111,6 +120,8 @@ export const LEDGER_QUERY_ROOTS = [
   budgets.all,
   // An item names its account and category, and recording one moves balances.
   recurring.all,
+  // A goal fed by an account is as full as its balance.
+  goals.all,
   dashboard.all,
   analytics.all,
   reports.all,

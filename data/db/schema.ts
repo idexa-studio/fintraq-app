@@ -1,5 +1,5 @@
 import { relations, sql } from 'drizzle-orm';
-import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { check, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 export const persons = sqliteTable('persons', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -161,6 +161,52 @@ export const recurringRules = sqliteTable('recurring_rules', {
   updatedAt: text('updated_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
 }, (table) => [
   index('recurring_rules_next_due_idx').on(table.nextDue),
+]);
+
+/**
+ * Something being saved for (release 2.2.0): a target, perhaps a date, and where the money is.
+ * `account`: what is saved is the account's balance, read when shown and never copied here.
+ * `hand`: `openingAmount` and the sum of its `goal_contributions`. An account feeds one goal at most, so the same money
+ * is never counted twice (many nulls are allowed: SQLite treats them as different). An account
+ * going away leaves the goal without one, which stops it until another is chosen.
+ */
+export const goals = sqliteTable('goals', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  icon: text('icon').notNull().default('flag'),
+  color: integer('color').notNull(),
+  /** The account's own currency when it has one. */
+  currency: text('currency').notNull(),
+  targetAmount: real('target_amount').notNull(),
+  /** The day it is wanted by (YYYY-MM-DD), or null for no date. */
+  targetDate: text('target_date'),
+  source: text('source', { enum: ['account', 'hand'] }).notNull().default('account'),
+  accountId: integer('account_id').references(() => accounts.id, { onDelete: 'set null' }),
+  /** What was there already when it was added, counted by hand. Kept apart so that it is not taken for something set aside that month. */
+  openingAmount: real('opening_amount').notNull().default(0),
+  /** The day it was first reached (YYYY-MM-DD), so that is said once, whatever the balance does later. */
+  reachedOn: text('reached_on'),
+  createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
+  updatedAt: text('updated_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
+}, (table) => [
+  uniqueIndex('goals_account_id_idx').on(table.accountId),
+  // The two sources never mix: a goal counted by hand points at no account.
+  check('goals_source_check', sql`${table.source} = 'account' OR (${table.source} = 'hand' AND ${table.accountId} IS NULL)`),
+]);
+
+/**
+ * Money put towards a goal counted by hand (release 2.2.0), or taken back out as a negative amount.
+ * What is saved is always added up from them, never a figure kept beside them, so the two cannot disagree.
+ */
+export const goalContributions = sqliteTable('goal_contributions', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  goalId: integer('goal_id').notNull().references(() => goals.id, { onDelete: 'cascade' }),
+  amount: real('amount').notNull(),
+  /** The day it was put in or taken out (YYYY-MM-DD). */
+  day: text('day').notNull(),
+  createdAt: text('created_at').notNull().default(sql`(CURRENT_TIMESTAMP)`),
+}, (table) => [
+  index('goal_contributions_goal_id_idx').on(table.goalId),
 ]);
 
 export const accountsRelations = relations(accounts, ({ many }) => ({

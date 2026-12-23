@@ -22,7 +22,7 @@ type ProFeature = { pillar: ProPillar; icon: IconName; status: ProStatus };
 export const PRO_FEATURES = {
   budgets: { pillar: 'plan', icon: 'pie-chart', status: 'live' },
   recurring: { pillar: 'plan', icon: 'repeat', status: 'live' },
-  goals: { pillar: 'plan', icon: 'flag', status: 'later' },
+  goals: { pillar: 'plan', icon: 'flag', status: 'live' },
   safeToSpend: { pillar: 'plan', icon: 'dashboard-speed', status: 'later' },
 
   periods: { pillar: 'understand', icon: 'chart-line-data', status: 'live' },
@@ -31,7 +31,7 @@ export const PRO_FEATURES = {
   rhythm: { pillar: 'understand', icon: 'chart-bar', status: 'live' },
   people: { pillar: 'understand', icon: 'users', status: 'live' },
   insights: { pillar: 'understand', icon: 'sparkle', status: 'live' },
-  netWorthTrend: { pillar: 'understand', icon: 'chart-up', status: 'later' },
+  netWorthTrend: { pillar: 'understand', icon: 'chart-up', status: 'next' },
 
   search: { pillar: 'find', icon: 'search', status: 'live' },
   export: { pillar: 'find', icon: 'download-simple', status: 'live' },

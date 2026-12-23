@@ -85,6 +85,13 @@
       "when": 1793598458465,
       "tag": "0011_category_name_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798012357345,
+      "tag": "0012_goals",
+      "breakpoints": true
     }
   ]
 }

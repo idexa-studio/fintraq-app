@@ -55,6 +55,11 @@ export function transferDestinations<T extends TransferParty>(from: TransferPart
   );
 }
 
+/** The accounts that can transfer to `to`: the same rule, read from the other end. */
+export function transferSources<T extends TransferParty>(to: TransferParty, accounts: readonly T[]): T[] {
+  return accounts.filter((from) => transferDestinations(from, [to]).length > 0);
+}
+
 /** Whether any transfer can be made: some account has at least one valid destination. */
 export function hasPossibleTransfer(accounts: readonly TransferParty[]): boolean {
   return accounts.some((from) => transferDestinations(from, accounts).length > 0);

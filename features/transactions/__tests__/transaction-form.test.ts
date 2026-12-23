@@ -1,6 +1,6 @@
 import type { Account } from '@/data/repositories/accounts';
 import type { Category } from '@/data/repositories/categories';
-import { availableFor, blockerOf, categoriesFor, defaultAccountId, defaultCategoryId, isKind, kindOfType, payloadOf, typeOfKind } from '@/features/transactions/transaction-form';
+import { availableFor, blockerOf, categoriesFor, defaultAccountId, defaultCategoryId, isKind, kindOfType, payloadOf, startingAccounts, typeOfKind } from '@/features/transactions/transaction-form';
 import type { FormState } from '@/features/transactions/transaction-form';
 
 const category = (id: number, type: string, isSystem = false) => ({ id, name: `c${id}`, type, isSystem }) as Category;
@@ -23,6 +23,18 @@ describe('transaction form rules', () => {
     expect(defaultCategoryId(categoriesFor(all, 'DR'))).toBe(2);
     expect(defaultCategoryId(categoriesFor(all, 'TR'))).toBe(1);
     expect(defaultCategoryId([])).toBeNull();
+  });
+
+  it('starts a transfer into an account from one that can send there', () => {
+    const kind = (id: number, accountType: string, isDefault = false) => ({ id, accountType, isDefault, currency: 'USD' }) as Account;
+    const [card, bank, savings] = [kind(1, 'credit_card', true), kind(2, 'bank'), kind(3, 'savings')];
+    expect(startingAccounts([card, bank, savings], { to: 3 })).toEqual({ from: 2, to: 3 });
+    expect(startingAccounts([kind(4, 'bank'), kind(5, 'bank', true), savings], { to: 3 })).toEqual({ from: 5, to: 3 });
+    // The default account is the destination itself: it starts from another one.
+    expect(startingAccounts([kind(2, 'bank', true), kind(4, 'cash')], { to: 2 })).toEqual({ from: 4, to: 2 });
+    // Nothing can send there, or nothing was asked for.
+    expect(startingAccounts([card, savings], { to: 3 })).toEqual({ from: 1, to: null });
+    expect(startingAccounts([card, bank], { from: 2 })).toEqual({ from: 2, to: null });
   });
 
   it('starts on the account asked for, else the default, else the first', () => {

@@ -1,10 +1,10 @@
-import { FieldStack, Button, Card, Dialog, Divider, Emblem, Header, IconCircle, ListRow, Message, Screen, Skeleton, SwatchGrid, Text, TextField, pastelOf, useStyles, useTheme, useToast } from '@/design';
+import { FieldStack, Button, Card, Dialog, Divider, Emblem, Header, IconCircle, ListRow, Message, Screen, Skeleton, SwatchGrid, Text, TextField, useStyles, useTheme, useToast } from '@/design';
 import type { Theme } from '@/design';
 import { useCreatePerson, usePersonById, usePersonsCount, useUpdatePerson } from '@/features/people/hooks/people';
 import { DETAIL_MAX, NAME_MAX, blockerOf, draftOf, hasDetails, initialsOf, isChanged, newDraft, payloadOf } from '@/features/people/person-form';
 import type { PersonDraft } from '@/features/people/person-form';
 import { FREE_LIMITS, isOverFreeLimit, usePro } from '@/features/pro';
-import { useLeaveGuard } from '@/features/shell';
+import { useColorSwatches, useLeaveGuard } from '@/features/shell';
 import { OFFERED_COLORS } from '@/shared/contracts/pickers';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
@@ -53,6 +53,7 @@ export function PersonFormScreen({ personId }: PersonFormOptions) {
   }
 
   const guard = useLeaveGuard(isChanged(draft, initial));
+  const swatches = useColorSwatches(initial.color);
   const set = <K extends keyof PersonDraft>(key: K, value: PersonDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const close = () => (router.canGoBack() ? router.back() : router.replace('/people'));
   const header = (title?: string) => <Header task title={title} onClose={close} closeLabel={t('close')} />;
@@ -90,11 +91,6 @@ export function PersonFormScreen({ personId }: PersonFormOptions) {
   const saving = create.isPending || update.isPending;
   const showMore = more || hasDetails(initial);
 
-  // The saved palette is wider than what is offered; a person keeps a colour chosen before.
-  const swatches = [
-    ...OFFERED_COLORS.map((color) => ({ key: color.hex, color: pastelOf(color.hex), label: t(`common:colors.${color.name}`) })),
-    ...(OFFERED_COLORS.some((color) => color.hex === initial.color) ? [] : [{ key: initial.color, color: pastelOf(initial.color), label: t('common:colors.current') }]),
-  ];
 
   const save = async () => {
     try {

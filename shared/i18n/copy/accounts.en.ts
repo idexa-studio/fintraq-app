@@ -50,6 +50,7 @@ export default {
     },
     deleteTitle: 'Delete {{name}}?',
     deleteBody: 'Nothing is recorded on it, so only the account itself goes. This can’t be undone.',
+    deleteBodyGoal: 'It feeds your goal “{{goal}}”, which stops until you choose another account. Nothing is recorded on the account. This can’t be undone.',
     deleteConfirm: 'Delete account',
     deleteCancel: 'Keep it',
     deleted: '{{name}} deleted',

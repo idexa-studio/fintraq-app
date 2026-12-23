@@ -57,7 +57,8 @@
       "failed": "Impossible de faire cela",
       "failedBody": "Rien n’a été modifié. Réessayez.",
       "ok": "OK",
-      "putAside": "Mis de côté"
+      "putAside": "Mis de côté",
+      "deleteBodyGoal": "Il alimente votre objectif « {{goal}} », qui s’arrête tant que vous n’avez pas choisi un autre compte. Rien n’est enregistré sur le compte. Cette action est définitive."
     },
     "form": {
       "newTitle": "Nouveau compte",
@@ -1354,6 +1355,11 @@
       "title": "Budgets",
       "add": "Ajouter",
       "hint": "Ce qu’il reste ce mois-ci"
+    },
+    "goals": {
+      "hint": "Ce pour quoi vous épargnez",
+      "title": "Objectifs",
+      "add": "Ajouter"
     }
   },
   "pro": {
@@ -1440,7 +1446,7 @@
       },
       "unlimited": {
         "title": "Sans limites",
-        "description": "Plus de {{people}} personnes, {{loans}} prêts, {{budgets}} budget et {{recurring}} opérations récurrentes."
+        "description": "Plus de {{people}} personnes, {{loans}} prêts, {{budgets}} budget, {{recurring}} opérations récurrentes et {{goals}} objectif."
       }
     },
     "paywall": {
@@ -1953,7 +1959,7 @@
         "title": "Budgets",
         "body": "Fixez une limite mensuelle pour une catégorie dans Prévoir et voyez ce qu’il reste au fil de vos dépenses."
       },
-      "titleLatest": "Nouveau dans Fintraq 2.1",
+      "titleLatest": "Nouveau dans Fintraq 2.2",
       "repeating": {
         "title": "Opérations récurrentes",
         "body": "Choisissez Répéter en ajoutant le loyer, un salaire ou un abonnement, et il revient le jour venu."
@@ -1965,6 +1971,14 @@
       "spendable": {
         "title": "Disponible à dépenser",
         "body": "L’épargne et les placements sont exclus du total d’Accueil et montrés comme mis de côté. Modifiable sur chaque compte."
+      },
+      "goals": {
+        "title": "Objectifs d’épargne",
+        "body": "Fixez une somme et une date dans Prévoir et voyez combien mettre de côté chaque mois pour y arriver."
+      },
+      "goalMoney": {
+        "title": "Sur un compte, ou compté à la main",
+        "body": "Choisissez le compte où vous épargnez et son solde compte tout seul. Ou ajoutez à la main ce que vous mettez de côté."
       }
     }
   },
@@ -2218,5 +2232,153 @@
       "failedBody": "Rien n’a changé. Réessayez.",
       "ok": "OK"
     }
+  },
+  "goals": {
+    "add": "Ajouter un objectif",
+    "row": {
+      "of": "{{saved}} sur {{target}}",
+      "dueNow": "{{amount}} à mettre de côté ce mois-ci",
+      "done": "C’est fait pour ce mois-ci",
+      "lastMonth": "{{amount}} d’ici le {{date}}",
+      "late": "Sa date est passée",
+      "left": "Encore {{amount}}",
+      "reached": "Atteint",
+      "saved": "{{saved}} épargnés",
+      "stopped": "Arrêté",
+      "noAccount": "Son compte a été supprimé"
+    },
+    "head": {
+      "reached": "Atteint",
+      "saved": "Épargné jusqu’ici",
+      "inAccount": "Sur {{account}}",
+      "byHand": "Compté à la main",
+      "noAccount": "Aucun compte",
+      "by": "Échéance : {{date}}",
+      "late": "En retard",
+      "progress": "{{percent}} % de {{target}}",
+      "progressLabel": "Ce qui est épargné",
+      "takeOut": "Retirer",
+      "addMoney": "Ajouter de l’argent",
+      "transferIn": "Virer de l’argent",
+      "change": "Modifier l’objectif",
+      "stopped": "Arrêté"
+    },
+    "plan": {
+      "targetReached": "Atteint",
+      "targetBy": "Échéance : {{date}}",
+      "title": "Mois par mois",
+      "before": "Déjà là",
+      "takenOut": "Retiré",
+      "soFar": "Jusqu’ici",
+      "toSetAside": "{{amount}} à mettre de côté",
+      "moreToSetAside": "Encore {{amount}} à mettre de côté",
+      "then_one": "Encore {{count}} mois",
+      "then_other": "Encore {{count}} mois",
+      "then_many": "Encore {{count}} mois",
+      "each": "Autant chaque mois",
+      "left": "Reste à épargner",
+      "target": "La somme entière",
+      "thisMonth": "Ce mois-ci",
+      "done": "Terminé"
+    },
+    "money": {
+      "out": "Retirer",
+      "in": "Ajouter de l’argent",
+      "hint": "Cela ne change que l’objectif. Aucun solde de compte ne bouge.",
+      "month": "Les {{amount}} de ce mois-ci",
+      "left": "Tout ce qui reste, {{amount}}",
+      "all": "Tout, {{amount}}",
+      "tooMuch": "Il contient {{amount}}",
+      "added": "{{amount}} ajoutés",
+      "takenOut": "{{amount}} retirés",
+      "amount": "Montant"
+    },
+    "goal": {
+      "edit": "Modifier l’objectif",
+      "notFound": "Cet objectif n’existe plus",
+      "manage": "Gérer l’objectif",
+      "delete": "Supprimer l’objectif",
+      "deleteConfirm": "Supprimer l’objectif",
+      "deleteTitle": "Supprimer cet objectif ?",
+      "deleteBody": "Le compte et tout ce qui y est enregistré restent. Seul l’objectif disparaît.",
+      "deleteBodyHand": "Ce que vous avez compté pour lui disparaît aussi. Vos comptes restent tels quels.",
+      "deleted": "Objectif supprimé",
+      "keep": "Le garder",
+      "failed": "Enregistrement impossible",
+      "failedBody": "Rien n’a été modifié. Réessayez.",
+      "ok": "OK"
+    },
+    "form": {
+      "editTitle": "Modifier l’objectif",
+      "newTitle": "Nouvel objectif",
+      "target": "Somme visée",
+      "perMonth": "{{amount}} par mois suffisent pour y arriver",
+      "allNow": "{{amount}} ce mois-ci suffisent pour y arriver",
+      "already": "Vous avez déjà cette somme",
+      "goal": "Objectif :",
+      "namePlaceholder": "Vacances, nouveau téléphone…",
+      "by": "Échéance",
+      "noDate": "Aucune date",
+      "pickDate": "Pour quand ?",
+      "clearDate": "Retirer la date",
+      "source": "Où est l’argent :",
+      "inAccount": "Sur un compte",
+      "byHand": "Je compte à la main",
+      "noneFree": "Chaque compte pouvant alimenter un objectif en alimente déjà un.",
+      "accountHint": "Tout le solde compte : {{amount}}",
+      "opening": "Au départ",
+      "iconGoals": "À épargner pour",
+      "create": "Ajouter l’objectif",
+      "created": "Objectif ajouté",
+      "blocked": {
+        "target": "Saisissez une somme pour enregistrer",
+        "name": "Donnez-lui un nom pour enregistrer",
+        "account": "Choisissez le compte qui l’alimente"
+      },
+      "accountTaken": "Ce compte alimente déjà un objectif. Choisissez-en un autre.",
+      "discard": {
+        "title": "Abandonner cet objectif ?",
+        "titleEdit": "Abandonner vos modifications ?",
+        "body": "Ce que vous avez saisi ne sera pas enregistré.",
+        "confirm": "Abandonner",
+        "cancel": "Continuer la saisie"
+      },
+      "saveFailed": "Enregistrement impossible",
+      "saveFailedBody": "Rien n’a été modifié. Réessayez.",
+      "name": "Nom",
+      "chooseAccount": "Choisir un compte",
+      "currency": "Devise",
+      "pickCurrency": "Quelle devise ?",
+      "icon": "Icône :",
+      "save": "Enregistrer les modifications",
+      "changesSaved": "Modifications enregistrées"
+    },
+    "next": {
+      "dueNow": "Mettez {{amount}} de côté ce mois-ci pour y arriver le {{date}}.",
+      "dueMore": "Mettez encore {{amount}} de côté ce mois-ci pour y arriver le {{date}}.",
+      "done": "Ce mois-ci, c’est fait. Ensuite : {{amount}} en {{month}}.",
+      "noDate": "Choisissez une date pour voir combien mettre de côté chaque mois.",
+      "late": "Sa date, le {{date}}, est passée. Choisissez-en une autre pour voir combien mettre de côté chaque mois.",
+      "reached": "Vous avez ce que vous vouliez épargner.",
+      "stopped": "Son compte a été supprimé. Choisissez-en un autre, ou comptez à la main."
+    },
+    "limit": {
+      "reached_one": "L’offre gratuite permet {{count}} objectif. Pro n’a pas de limite.",
+      "reached_other": "L’offre gratuite permet {{count}} objectifs. Pro n’a pas de limite.",
+      "reached_many": "L’offre gratuite permet {{count}} objectifs. Pro n’a pas de limite.",
+      "seePro": "Voir Pro"
+    },
+    "reached": {
+      "title": "Objectif atteint",
+      "headline": "Vous avez épargné pour {{name}}",
+      "body": "Les {{target}} sont là. L’objectif reste dans Prévoir jusqu’à ce que vous le supprimiez.",
+      "done": "Terminé"
+    },
+    "empty": {
+      "title": "Épargnez pour quelque chose",
+      "body": "Fixez une somme et une date, et Fintraq montre combien mettre de côté chaque mois pour y arriver."
+    },
+    "close": "Fermer",
+    "back": "Retour"
   }
 }

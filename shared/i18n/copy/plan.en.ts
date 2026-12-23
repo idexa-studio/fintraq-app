@@ -14,6 +14,11 @@ export default {
     hint: 'What is left this month',
     add: 'Add',
   },
+  goals: {
+    title: 'Goals',
+    hint: 'What you are saving for',
+    add: 'Add',
+  },
   summary: {
     owed: 'Owed to you',
     owe: 'You owe',

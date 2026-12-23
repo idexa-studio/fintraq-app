@@ -91,6 +91,35 @@ describe('buildRestorePlan', () => {
     expect(rowOf(plan, 'budgets', 1)).toEqual({ id: 2, category_id: null, currency: 'INR', monthly_limit: 20000, rollover: 0, created_at: NOW, updated_at: NOW });
   });
 
+  it('restores a backup from before goals with none, and one from after with its goals', () => {
+    expect(buildRestorePlan(currentExport, NOW).some((t) => t.table === 'goals')).toBe(false);
+    const withGoals: BackupData = {
+      ...currentExport,
+      goals: [
+        { id: 1, name: 'Holiday', icon: 'airplane', color: 5, currency: 'INR', targetAmount: 3000, targetDate: '2027-06-23', source: 'account', accountId: 2, openingAmount: 0, reachedOn: null, createdAt: '2026-01-01', updatedAt: '2026-01-02' },
+        { id: 2, name: 'Bicycle', currency: 'INR', target_amount: 900, source: 'hand', opening_amount: 25, reached_on: '2026-02-01' },
+      ],
+      goalContributions: [
+        { id: 1, goalId: 2, amount: 150, day: '2026-01-10', createdAt: '2026-01-10' },
+        { id: 2, goalId: 99, amount: 40, day: '2026-01-11' },
+      ],
+    };
+    const plan = buildRestorePlan(withGoals, NOW);
+    expect(plan.map((t) => t.table)).toEqual(['persons', 'accounts', 'categories', 'loans', 'payments', 'goals', 'goal_contributions', 'seeder_state']);
+    expect(rowOf(plan, 'goals')).toEqual({
+      id: 1, name: 'Holiday', icon: 'airplane', color: 5, currency: 'INR', target_amount: 3000, target_date: '2027-06-23', source: 'account', account_id: 2, opening_amount: 0, reached_on: null,
+      created_at: '2026-01-01', updated_at: '2026-01-02',
+    });
+    expect(rowOf(plan, 'goals', 1)).toMatchObject({ icon: 'flag', target_amount: 900, target_date: null, source: 'hand', account_id: null, opening_amount: 25, reached_on: '2026-02-01', created_at: NOW });
+    // One for a goal that is not in the backup is left out.
+    expect(tableOf(plan, 'goal_contributions').rows).toEqual([[1, 2, 150, '2026-01-10', '2026-01-10']]);
+  });
+
+  it('stops a goal whose account is not in the backup, instead of counting it by hand at zero', () => {
+    const plan = buildRestorePlan({ ...currentExport, goals: [{ id: 1, name: 'Holiday', currency: 'INR', targetAmount: 3000, source: 'account', accountId: 77 }] }, NOW);
+    expect(rowOf(plan, 'goals')).toMatchObject({ source: 'account', account_id: null });
+  });
+
   it('restores a backup from before repeating items with none, accounts by their kind and transactions made by no item', () => {
     const plan = buildRestorePlan(currentExport, NOW);
     expect(plan.some((t) => t.table === 'recurring_rules')).toBe(false);

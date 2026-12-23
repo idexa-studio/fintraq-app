@@ -11,6 +11,8 @@ const ICONS: Record<string, IconName> = {
   tabs: 'squares-four',
   settings: 'user-circle',
   budgets: 'pie-chart',
+  goals: 'flag',
+  goalMoney: 'piggy-bank',
   repeating: 'repeat',
   upcoming: 'calendar',
   spendable: 'wallet',
@@ -20,7 +22,7 @@ const ICONS: Record<string, IconName> = {
 type WhatsNewSheetProps = {
   visible: boolean;
   onClose: () => void;
-  /** Which note: the new look for someone from before 2.0, else what the latest release adds. */
+  /** Which note, by the release the person last heard about; see `whatsNewNote`. */
   note?: WhatsNewNote;
 };
 

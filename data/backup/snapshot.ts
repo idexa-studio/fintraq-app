@@ -3,7 +3,9 @@
  * `budgets`; a version 1 file has no such key and restores with no budgets. Version 3 (release
  * 2.1.0) added `recurringRules`, an account's `countsAsSpendable` and a transaction's
  * `recurringRuleId` and `recurringDate`; an older file restores with none of them, every account
- * decided by its kind. An older app reading a version 3 file ignores what it does not know.
+ * decided by its kind. Version 4 (release 2.2.0) added `goals` and
+ * `goalContributions`; an older file restores with none.
+ * An older app reading a newer file ignores what it does not know.
  *
  * No I/O and no React Native imports, so the restore mapping is unit-tested against every
  * historical shape. Compatibility contract: backups written by any earlier release must keep
@@ -18,8 +20,8 @@ export type BackupMetadata = {
   appVersion: string;
   timestamp: string;
   checksum: string;
-  /** `budgets` is counted from format version 2, `recurringRules` from 3. */
-  counts: { accounts: number; categories: number; persons: number; loans: number; payments: number; budgets?: number; recurringRules?: number };
+  /** `budgets` is counted from format version 2, `recurringRules` from 3, `goals` from 4. */
+  counts: { accounts: number; categories: number; persons: number; loans: number; payments: number; budgets?: number; recurringRules?: number; goals?: number };
 };
 
 export type PersonBackupRow = {
@@ -192,6 +194,41 @@ export type RecurringRuleBackupRow = {
   updated_at?: string;
 };
 
+/** Added with migration 0012 (format version 4). */
+export type GoalBackupRow = {
+  id: number;
+  name?: string | null;
+  icon?: string | null;
+  color?: number | null;
+  currency?: string | null;
+  targetAmount?: number | null;
+  target_amount?: number | null;
+  targetDate?: string | null;
+  target_date?: string | null;
+  source?: string | null;
+  accountId?: number | null;
+  account_id?: number | null;
+  openingAmount?: number | null;
+  opening_amount?: number | null;
+  reachedOn?: string | null;
+  reached_on?: string | null;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+  updated_at?: string;
+};
+
+/** Added with migration 0012 (format version 4). */
+export type GoalContributionBackupRow = {
+  id: number;
+  goalId?: number | null;
+  goal_id?: number | null;
+  amount?: number | null;
+  day?: string | null;
+  createdAt?: string;
+  created_at?: string;
+};
+
 export type SeederBackupRow = {
   id: number;
   name: string;
@@ -209,6 +246,9 @@ export type BackupData = {
   budgets?: BudgetBackupRow[];
   /** Absent from backups made before repeating items existed (format version 3). */
   recurringRules?: RecurringRuleBackupRow[];
+  /** Absent from backups made before goals existed (format version 4). */
+  goals?: GoalBackupRow[];
+  goalContributions?: GoalContributionBackupRow[];
   seederState: SeederBackupRow[];
 };
 
@@ -268,7 +308,7 @@ export function parseBackupPackage(json: string): BackupPackagePayload {
 export type TableInsert = { table: string; columns: readonly string[]; rows: SqlValue[][] };
 
 // Insertion order satisfies foreign keys; deletion runs children first.
-export const RESTORE_DELETE_ORDER = ['budgets', 'payments', 'recurring_rules', 'loans', 'persons', 'categories', 'accounts', 'seeder_state'] as const;
+export const RESTORE_DELETE_ORDER = ['budgets', 'goal_contributions', 'goals', 'payments', 'recurring_rules', 'loans', 'persons', 'categories', 'accounts', 'seeder_state'] as const;
 
 const orNull = <T extends SqlValue>(value: T | undefined): T | null => (value === undefined ? null : value);
 
@@ -301,6 +341,8 @@ export function buildRestorePlan(data: BackupData, now: string): TableInsert[] {
   const payments = legacy.payments || legacy.payment || [];
   const budgets = legacy.budgets || [];
   const rules = legacy.recurringRules || [];
+  const goals = legacy.goals || [];
+  const contributions = legacy.goalContributions || [];
   const seeders = legacy.seederState || legacy.seeder_state || legacy.seeder || [];
 
   if (persons.length + accounts.length + categories.length + loans.length + payments.length === 0) {
@@ -311,6 +353,7 @@ export function buildRestorePlan(data: BackupData, now: string): TableInsert[] {
   const accountIds = new Set(accounts.map((a) => a.id));
   const loanIds = new Set(loans.map((l) => l.id));
   const categoryIds = new Set(categories.map((c) => c.id));
+  const goalIds = new Set(goals.map((g) => g.id));
   const ruleIds = new Set(rules.map((r) => r.id));
   // A backup made before 2.1.0 holds its category's name where a transaction had no note; it is
   // restored blank, as migration 0011 clears it on a phone, so the name follows the category.
@@ -461,6 +504,35 @@ export function buildRestorePlan(data: BackupData, now: string): TableInsert[] {
       rows: budgets
         .filter((r) => (r.categoryId ?? r.category_id ?? null) === null || categoryIds.has((r.categoryId ?? r.category_id) as number))
         .map((r) => [r.id, orNull(r.categoryId ?? r.category_id), r.currency ?? 'USD', r.monthlyLimit ?? r.monthly_limit ?? 0, toBooleanInt(r.rollover), created(r), updated(r)]),
+    },
+    {
+      table: 'goals',
+      columns: ['id', 'name', 'icon', 'color', 'currency', 'target_amount', 'target_date', 'source', 'account_id', 'opening_amount', 'reached_on', 'created_at', 'updated_at'],
+      // A goal whose account is missing keeps `account` as its source: it stops and says why, as
+      // it does when the account is deleted, instead of turning into one counted by hand at zero.
+      rows: goals.map((r) => [
+        r.id,
+        r.name ?? '',
+        r.icon ?? 'flag',
+        r.color ?? 0,
+        r.currency ?? 'USD',
+        r.targetAmount ?? r.target_amount ?? 0,
+        orNull(r.targetDate ?? r.target_date),
+        r.source === 'hand' ? 'hand' : 'account',
+        r.source === 'hand' ? null : validRef(r.accountId ?? r.account_id, accountIds),
+        r.openingAmount ?? r.opening_amount ?? 0,
+        orNull(r.reachedOn ?? r.reached_on),
+        created(r),
+        updated(r),
+      ]),
+    },
+    {
+      table: 'goal_contributions',
+      columns: ['id', 'goal_id', 'amount', 'day', 'created_at'],
+      // Money put towards a goal that is not in the backup belongs to nothing.
+      rows: contributions
+        .filter((r) => goalIds.has((r.goalId ?? r.goal_id) as number))
+        .map((r) => [r.id, orNull(r.goalId ?? r.goal_id), r.amount ?? 0, r.day ?? now.slice(0, 10), created(r)]),
     },
     {
       table: 'seeder_state',

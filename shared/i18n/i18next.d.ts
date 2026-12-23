@@ -12,6 +12,7 @@ import type search from '@/shared/i18n/copy/search.en';
 import type backup from '@/shared/i18n/copy/backup.en';
 import type budgets from '@/shared/i18n/copy/budgets.en';
 import type exportCopy from '@/shared/i18n/copy/export.en';
+import type goals from '@/shared/i18n/copy/goals.en';
 import type lock from '@/shared/i18n/copy/lock.en';
 import type settings from '@/shared/i18n/copy/settings.en';
 import type firstRun from '@/shared/i18n/copy/firstRun.en';
@@ -36,6 +37,7 @@ declare module 'i18next' {
       backup: typeof backup;
       budgets: typeof budgets;
       export: typeof exportCopy;
+      goals: typeof goals;
       lock: typeof lock;
       settings: typeof settings;
       firstRun: typeof firstRun;

@@ -10,7 +10,7 @@ import type { RepeatDraft, RulePayment } from '@/features/recurring';
 import { forgetDraft, keepDraft, loadDraft } from '@/features/transactions/entry-draft-store';
 import { isWorthKeeping } from '@/features/transactions/entry-draft';
 import { useCreateTransaction, useDeleteTransaction, useTransactionById, useUpdateTransaction } from '@/features/transactions/hooks/transactions';
-import { availableFor, blockerOf, categoriesFor, defaultAccountId, defaultCategoryId, payloadOf, typeOfKind } from '@/features/transactions/transaction-form';
+import { availableFor, blockerOf, categoriesFor, defaultCategoryId, payloadOf, startingAccounts, typeOfKind } from '@/features/transactions/transaction-form';
 import type { Blocker, FormState, Kind } from '@/features/transactions/transaction-form';
 import { transferDestinations } from '@/shared/calc/transfers';
 import { getLocalISOString } from '@/shared/date/date';
@@ -28,6 +28,8 @@ export type TransactionFormOptions = {
   initialKind?: Kind;
   /** The account a new entry starts on, e.g. when opened from that account. Ignored when editing. */
   initialAccountId?: number;
+  /** The account a new transfer goes to, e.g. the one that feeds a goal. Ignored when editing, and for other kinds. */
+  initialToAccountId?: number;
   /** Changing this repeating item: what it makes, and when and how it repeats. */
   ruleId?: number | null;
   /** A new entry that starts repeating every month, opened from Plan's repeating items. Ignored when editing. */
@@ -38,7 +40,7 @@ export type TransactionFormOptions = {
  * Everything the entry screen needs: the values being edited, what they may
  * be changed to, why saving is not possible yet, and saving itself.
  */
-export function useTransactionForm({ transactionId, initialKind = 'expense', initialAccountId, ruleId, initialRepeat = false }: TransactionFormOptions) {
+export function useTransactionForm({ transactionId, initialKind = 'expense', initialAccountId, initialToAccountId, ruleId, initialRepeat = false }: TransactionFormOptions) {
   /** Changing a repeating item rather than a transaction: the same form, saved to the item. */
   const item = ruleId != null;
   const editing = transactionId != null || item;
@@ -163,7 +165,9 @@ export function useTransactionForm({ transactionId, initialKind = 'expense', ini
   if (accounts.length === 0) {
     if (accountId !== null) setAccountId(null);
   } else if (accountId === null || !accounts.some((a) => a.id === accountId)) {
-    setAccountId(defaultAccountId(accounts, initialAccountId));
+    const start = startingAccounts(accounts, { from: initialAccountId, to: type === 'TR' ? initialToAccountId : undefined });
+    setAccountId(start.from);
+    if (start.to !== null) setToAccountId(start.to);
   }
 
   const offeredCategories = useMemo(() => categoriesFor(categories, type), [categories, type]);

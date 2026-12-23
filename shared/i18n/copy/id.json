@@ -55,7 +55,8 @@
       "failed": "Tidak bisa dilakukan",
       "failedBody": "Tidak ada yang berubah. Coba lagi.",
       "ok": "OK",
-      "putAside": "Disisihkan"
+      "putAside": "Disisihkan",
+      "deleteBodyGoal": "Akun ini mengisi target “{{goal}}”, yang akan berhenti sampai Anda memilih akun lain. Tidak ada yang tercatat di akun ini. Ini tidak bisa dibatalkan."
     },
     "form": {
       "newTitle": "Akun baru",
@@ -1335,6 +1336,11 @@
       "title": "Anggaran",
       "add": "Tambah",
       "hint": "Yang tersisa bulan ini"
+    },
+    "goals": {
+      "hint": "Yang sedang Anda tabung",
+      "title": "Target",
+      "add": "Tambah"
     }
   },
   "pro": {
@@ -1421,7 +1427,7 @@
       },
       "unlimited": {
         "title": "Tanpa batas",
-        "description": "Lebih dari {{people}} orang, {{loans}} pinjaman, {{budgets}} anggaran, dan {{recurring}} transaksi berulang."
+        "description": "Lebih dari {{people}} orang, {{loans}} pinjaman, {{budgets}} anggaran, {{recurring}} transaksi berulang, dan {{goals}} target."
       }
     },
     "paywall": {
@@ -1931,7 +1937,7 @@
         "title": "Anggaran",
         "body": "Tetapkan batas bulanan untuk sebuah kategori di Rencana dan lihat sisanya saat Anda berbelanja."
       },
-      "titleLatest": "Baru di Fintraq 2.1",
+      "titleLatest": "Baru di Fintraq 2.2",
       "repeating": {
         "title": "Transaksi berulang",
         "body": "Pilih Ulangi saat menambahkan sewa, gaji, atau langganan, dan itu kembali pada harinya."
@@ -1943,6 +1949,14 @@
       "spendable": {
         "title": "Siap dipakai",
         "body": "Tabungan dan investasi tidak dihitung di total Beranda dan ditampilkan sebagai disisihkan. Ubah di akun mana pun."
+      },
+      "goals": {
+        "title": "Target tabungan",
+        "body": "Tetapkan jumlah dan tanggal di Rencana, lalu lihat berapa yang perlu disisihkan tiap bulan untuk mencapainya."
+      },
+      "goalMoney": {
+        "title": "Di akun, atau dihitung manual",
+        "body": "Pilih akun tempat Anda menabung dan saldonya terhitung sendiri. Atau tambahkan yang Anda sisihkan secara manual."
       }
     }
   },
@@ -2190,5 +2204,151 @@
       "failedBody": "Tidak ada yang berubah. Coba lagi.",
       "ok": "OK"
     }
+  },
+  "goals": {
+    "add": "Tambah target",
+    "row": {
+      "of": "{{saved}} dari {{target}}",
+      "dueNow": "{{amount}} untuk disisihkan bulan ini",
+      "done": "Selesai untuk bulan ini",
+      "lastMonth": "{{amount}} sebelum {{date}}",
+      "late": "Tanggalnya sudah lewat",
+      "left": "{{amount}} lagi",
+      "reached": "Tercapai",
+      "saved": "{{saved}} terkumpul",
+      "stopped": "Berhenti",
+      "noAccount": "Akunnya dihapus"
+    },
+    "head": {
+      "reached": "Tercapai",
+      "saved": "Terkumpul sejauh ini",
+      "inAccount": "Di {{account}}",
+      "byHand": "Dihitung manual",
+      "noAccount": "Tanpa akun",
+      "by": "Sebelum {{date}}",
+      "late": "Terlambat",
+      "progress": "{{percent}}% dari {{target}}",
+      "progressLabel": "Berapa yang terkumpul",
+      "takeOut": "Ambil",
+      "addMoney": "Tambah uang",
+      "transferIn": "Transfer masuk",
+      "change": "Ubah target",
+      "stopped": "Berhenti"
+    },
+    "plan": {
+      "targetReached": "Tercapai",
+      "targetBy": "Sebelum {{date}}",
+      "title": "Bulan demi bulan",
+      "before": "Sudah ada sebelumnya",
+      "takenOut": "Diambil",
+      "soFar": "Sejauh ini",
+      "toSetAside": "{{amount}} untuk disisihkan",
+      "moreToSetAside": "{{amount}} lagi untuk disisihkan",
+      "then_one": "{{count}} bulan lagi",
+      "then_other": "{{count}} bulan lagi",
+      "each": "Sama tiap bulan",
+      "left": "Masih kurang",
+      "target": "Jumlah penuh",
+      "thisMonth": "Bulan ini",
+      "done": "Selesai"
+    },
+    "money": {
+      "out": "Ambil",
+      "in": "Tambah uang",
+      "hint": "Ini hanya mengubah target. Saldo akun tidak berubah.",
+      "month": "{{amount}} untuk bulan ini",
+      "left": "Semua yang tersisa, {{amount}}",
+      "all": "Semuanya, {{amount}}",
+      "tooMuch": "Isinya {{amount}}",
+      "added": "{{amount}} ditambahkan",
+      "takenOut": "{{amount}} diambil",
+      "amount": "Jumlah"
+    },
+    "goal": {
+      "edit": "Ubah target",
+      "notFound": "Target ini sudah tidak ada",
+      "manage": "Kelola target",
+      "delete": "Hapus target",
+      "deleteConfirm": "Hapus target",
+      "deleteTitle": "Hapus target ini?",
+      "deleteBody": "Akun dan semua yang tercatat di dalamnya tetap ada. Hanya targetnya yang hilang.",
+      "deleteBodyHand": "Yang Anda hitung untuk target ini ikut terhapus. Akun Anda tetap seperti semula.",
+      "deleted": "Target dihapus",
+      "keep": "Simpan saja",
+      "failed": "Tidak bisa menyimpan",
+      "failedBody": "Tidak ada yang berubah. Coba lagi.",
+      "ok": "OK"
+    },
+    "form": {
+      "editTitle": "Ubah target",
+      "newTitle": "Target baru",
+      "target": "Jumlah yang dituju",
+      "perMonth": "{{amount}} per bulan cukup untuk mencapainya",
+      "allNow": "{{amount}} bulan ini cukup untuk mencapainya",
+      "already": "Anda sudah punya sebanyak ini",
+      "goal": "Target:",
+      "namePlaceholder": "Liburan, ponsel baru…",
+      "by": "Sebelum",
+      "noDate": "Tanpa tanggal",
+      "pickDate": "Sebelum kapan?",
+      "clearDate": "Hapus tanggal",
+      "source": "Uangnya ada di mana:",
+      "inAccount": "Di sebuah akun",
+      "byHand": "Saya hitung manual",
+      "noneFree": "Semua akun yang bisa mengisi target sudah mengisi satu target.",
+      "accountHint": "Seluruh saldo dihitung: {{amount}}",
+      "opening": "Sudah ada di awal",
+      "iconGoals": "Untuk ditabung",
+      "create": "Tambah target",
+      "created": "Target ditambahkan",
+      "blocked": {
+        "target": "Masukkan jumlah untuk menyimpan",
+        "name": "Beri nama untuk menyimpan",
+        "account": "Pilih akun yang mengisinya"
+      },
+      "accountTaken": "Akun itu sudah mengisi sebuah target. Pilih yang lain.",
+      "discard": {
+        "title": "Buang target ini?",
+        "titleEdit": "Buang perubahan Anda?",
+        "body": "Yang Anda ketik tidak akan disimpan.",
+        "confirm": "Buang",
+        "cancel": "Lanjut mengubah"
+      },
+      "saveFailed": "Tidak bisa menyimpan",
+      "saveFailedBody": "Tidak ada yang berubah. Coba lagi.",
+      "name": "Nama",
+      "chooseAccount": "Pilih akun",
+      "currency": "Mata uang",
+      "pickCurrency": "Mata uang apa?",
+      "icon": "Ikon:",
+      "save": "Simpan perubahan",
+      "changesSaved": "Perubahan disimpan"
+    },
+    "next": {
+      "dueNow": "Sisihkan {{amount}} bulan ini agar tercapai sebelum {{date}}.",
+      "dueMore": "Sisihkan {{amount}} lagi bulan ini agar tercapai sebelum {{date}}.",
+      "done": "Bulan ini sudah selesai. Berikutnya {{amount}} di {{month}}.",
+      "noDate": "Pilih tanggal untuk melihat berapa yang perlu disisihkan tiap bulan.",
+      "late": "Tanggalnya, {{date}}, sudah lewat. Pilih yang baru untuk melihat berapa yang perlu disisihkan tiap bulan.",
+      "reached": "Jumlah yang ingin Anda tabung sudah ada.",
+      "stopped": "Akunnya sudah dihapus. Pilih yang lain, atau hitung manual."
+    },
+    "limit": {
+      "reached_one": "Paket gratis menampung {{count}} target. Pro tanpa batas.",
+      "reached_other": "Paket gratis menampung {{count}} target. Pro tanpa batas.",
+      "seePro": "Lihat Pro"
+    },
+    "reached": {
+      "title": "Target tercapai",
+      "headline": "Tabungan untuk {{name}} sudah cukup",
+      "body": "Seluruh {{target}} sudah ada. Target ini tetap di Rencana sampai Anda menghapusnya.",
+      "done": "Selesai"
+    },
+    "empty": {
+      "title": "Menabung untuk sesuatu",
+      "body": "Tentukan jumlah dan tanggal, lalu Fintraq menunjukkan berapa yang perlu disisihkan tiap bulan untuk mencapainya."
+    },
+    "close": "Tutup",
+    "back": "Kembali"
   }
 }

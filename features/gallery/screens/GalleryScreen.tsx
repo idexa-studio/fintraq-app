@@ -4,6 +4,7 @@ import { EntrySection } from '@/features/gallery/sections/EntrySection';
 import { DisplaySection } from '@/features/gallery/sections/DisplaySection';
 import { FeedbackSection } from '@/features/gallery/sections/FeedbackSection';
 import { FoundationsSection } from '@/features/gallery/sections/FoundationsSection';
+import { GoalsSection } from '@/features/gallery/sections/GoalsSection';
 import { HomeSection } from '@/features/gallery/sections/HomeSection';
 import { IdeasSection } from '@/features/gallery/sections/IdeasSection';
 import { InsightsSection } from '@/features/gallery/sections/InsightsSection';
@@ -26,6 +27,7 @@ import { View } from 'react-native';
 
 const SECTIONS = [
   // The app's own widgets first, then the parts they are built from.
+  { key: 'goals', label: 'Goals', Component: GoalsSection },
   { key: 'release', label: '2.1.0', Component: ReleaseSection },
   { key: 'home', label: 'Home', Component: HomeSection },
   { key: 'entry', label: 'Add', Component: EntrySection },
