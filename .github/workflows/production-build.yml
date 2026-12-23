@@ -1,0 +1,43 @@
+# Builds the Android app bundle for the Play Store when a version tag such as 2.2.0 is pushed.
+#
+# The build runs here, on GitHub's machine. The EXPO_TOKEN secret lets it fetch the signing key and
+# the next build number from Expo. Nothing is uploaded to the Play Store: the .aab is kept with the run.
+name: Production build
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: npm ci
+
+      - name: Build the app bundle
+        run: npx --yes eas-cli@28 build --platform android --profile production --local --non-interactive --output fintraq.aab
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fintraq-android
+          path: fintraq.aab
+          if-no-files-found: error

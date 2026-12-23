@@ -14,8 +14,10 @@ task, done and open, is in `docs/PLAN.md`. Updated 2026-12-23.
 
 ## Next
 
-1. Owner: `npm run build:cloud:prod:android`, the internal track, an upgrade from the version now
-   in the store with real data, then the staged rollout with the notes from `update-note.txt`.
+1. Owner: tag the latest `main` as `2.2.0`. GitHub makes the production build (`.github/workflows/production-build.yml`,
+   needs the repository secret `EXPO_TOKEN`) and keeps the `.aab` with the run. Then the internal track,
+   an upgrade from the version now in the store with real data, and the staged rollout with the notes
+   from `update-note.txt`.
 2. Owner: `latestVersionConfig` once at 100%; GA4 custom definitions (`source`, `dated`, `mode`,
    `way`, and 2.1's `cadence`, `on_day`, `action`, `state`).
 3. The net worth trend (J2), in a later release.
