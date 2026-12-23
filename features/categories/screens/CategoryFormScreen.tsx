@@ -7,7 +7,7 @@ import { CATEGORY_KINDS, NAME_MAX, blockerOf, draftOf, isChanged, newDraft, payl
 import type { CategoryDraft } from '@/features/categories/category-form';
 import { useBudgets } from '@/features/budgets';
 import { useCategories, useCategoryUsage, useCreateCategory, useDeleteCategory, useUpdateCategory } from '@/features/categories/hooks/categories';
-import { useLeaveGuard } from '@/features/shell';
+import { useColorSwatches, useLeaveGuard } from '@/features/shell';
 import { CATEGORY_ICON_GROUPS, OFFERED_COLORS } from '@/shared/contracts/pickers';
 import type { TransactionType } from '@/shared/types';
 import { useRouter } from 'expo-router';
@@ -64,6 +64,7 @@ export function CategoryFormScreen({ categoryId, initialKind = 'DR' }: CategoryF
   }
 
   const guard = useLeaveGuard(isChanged(draft, initial));
+  const swatches = useColorSwatches(initial.color);
   const set = <K extends keyof CategoryDraft>(key: K, value: CategoryDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const close = () => (router.canGoBack() ? router.back() : router.replace('/categories'));
   const header = (title?: string) => <Header task title={title} onClose={close} closeLabel={t('close')} />;
@@ -104,11 +105,6 @@ export function CategoryFormScreen({ categoryId, initialKind = 'DR' }: CategoryF
         : null
     : null;
 
-  // The saved palette is wider than what is offered; a category keeps a colour chosen before.
-  const swatches = [
-    ...OFFERED_COLORS.map((color) => ({ key: color.hex, color: pastelOf(color.hex), label: t(`common:colors.${color.name}`) })),
-    ...(OFFERED_COLORS.some((color) => color.hex === initial.color) ? [] : [{ key: initial.color, color: pastelOf(initial.color), label: t('common:colors.current') }]),
-  ];
 
   const leave = (message: string) => {
     guard.release();

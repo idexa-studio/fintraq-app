@@ -7,6 +7,7 @@ import { accountTypeIcon } from '@/features/accounts/account-icons';
 import { countsAsSpendable } from '@/features/accounts/spendable';
 import { maskedNumber } from '@/features/accounts/account-form';
 import { useAccount, useAccountUsage, useDeleteAccount, useSetDefaultAccount } from '@/features/accounts/hooks/accounts';
+import { useGoals } from '@/features/goals';
 import { TransactionRow, useTransactions } from '@/features/transactions';
 import { currencyName } from '@/shared/currency/currencies';
 import { colorNumberToHex } from '@/shared/format/color';
@@ -31,6 +32,7 @@ export function AccountScreen() {
   const { data: account, isPending } = useAccount(Number.isFinite(id) ? id : undefined);
   const { data: usage } = useAccountUsage(account?.id);
   const { data: recent } = useTransactions(RECENT_COUNT, { accountIds: [id] });
+  const { data: goals } = useGoals();
   const makeDefault = useSetDefaultAccount();
   const remove = useDeleteAccount();
 
@@ -70,6 +72,9 @@ export function AccountScreen() {
         ? t('account.inUse.loans', { count: usage.loans })
         : null
     : null;
+
+  // Deleting it stops the goal it feeds, so the question says so first.
+  const fedGoal = goals?.find((goal) => goal.accountId === account.id);
 
   const setDefault = async () => {
     setManaging(false);
@@ -138,7 +143,7 @@ export function AccountScreen() {
         </ListGroup>
       </Sheet>
 
-      <Dialog visible={confirming} onRequestClose={() => setConfirming(false)} title={t('account.deleteTitle', { name: account.name })} body={t('account.deleteBody')}>
+      <Dialog visible={confirming} onRequestClose={() => setConfirming(false)} title={t('account.deleteTitle', { name: account.name })} body={fedGoal ? t('account.deleteBodyGoal', { goal: fedGoal.name }) : t('account.deleteBody')}>
         <Button label={t('account.deleteConfirm')} variant="danger" onPress={confirmDelete} loading={remove.isPending} />
         <Button label={t('account.deleteCancel')} variant="secondary" onPress={() => setConfirming(false)} />
       </Dialog>

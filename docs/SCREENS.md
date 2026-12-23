@@ -50,7 +50,7 @@ flowchart TD
   plan --> loan[Loan] --> repay[Record repayment]
   plan --> recurring[Repeating items · Next]
   plan --> budget[Budget · Next]
-  plan --> goal[Goal · Later]
+  plan --> goal[Goal] --> goalMoney[Add money or take out]
   insights --> categoriesBreak[Category breakdown · Pro]
   insights --> paywall
   settings --> categories[Categories]
@@ -113,7 +113,8 @@ in and finish).
 | `/recurring/[id]` | Repeating item: what it makes and when, Pause, Change, Delete, and what it made. Its list and Upcoming are on Plan; it is made from Add (`/add?repeat=1` from Plan) | `recurring` | push | Free up to 2 (2.1.0) |
 | `/recurring/[id]/edit` | Change a repeating item: the Add form, saved to the item | `transactions` | task | Free |
 | `/budgets/[id]`, `/budgets/new` | Budget | `budgets` | push, task | Free up to 1 |
-| `/goals/[id]`, `/goals/new` | Goal | `goals` | push, task | Later. Free up to 1 |
+| `/goals/[id]` | Goal: what is saved, what to do next, its months; add, take out or transfer in, Change, Delete | `goals` | push | Free up to 1 (2.2.0) |
+| `/goals/new`, `/goals/[id]/edit` | Goal form. "Transfer in" on a goal opens Add as a transfer into its account (`/add?kind=transfer&toAccountId=`) | `goals` | task | Free |
 
 ### Settings and Pro
 

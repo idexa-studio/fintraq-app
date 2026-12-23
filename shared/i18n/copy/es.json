@@ -57,7 +57,8 @@
       "failed": "No se pudo hacer",
       "failedBody": "No se cambió nada. Inténtalo de nuevo.",
       "ok": "Aceptar",
-      "putAside": "Apartado"
+      "putAside": "Apartado",
+      "deleteBodyGoal": "Alimenta tu objetivo «{{goal}}», que se detiene hasta que elijas otra cuenta. La cuenta no tiene nada registrado. Esto no se puede deshacer."
     },
     "form": {
       "newTitle": "Cuenta nueva",
@@ -1354,6 +1355,11 @@
       "title": "Presupuestos",
       "add": "Añadir",
       "hint": "Lo que queda este mes"
+    },
+    "goals": {
+      "hint": "Para qué estás ahorrando",
+      "title": "Objetivos",
+      "add": "Añadir"
     }
   },
   "pro": {
@@ -1440,7 +1446,7 @@
       },
       "unlimited": {
         "title": "Sin límites",
-        "description": "Más de {{people}} personas, {{loans}} préstamos, {{budgets}} presupuesto y {{recurring}} movimientos recurrentes."
+        "description": "Más de {{people}} personas, {{loans}} préstamos, {{budgets}} presupuesto, {{recurring}} movimientos recurrentes y {{goals}} objetivo."
       }
     },
     "paywall": {
@@ -1953,7 +1959,7 @@
         "title": "Presupuestos",
         "body": "Pon un límite mensual a una categoría en Plan y mira lo que queda a medida que gastas."
       },
-      "titleLatest": "Novedades de Fintraq 2.1",
+      "titleLatest": "Novedades de Fintraq 2.2",
       "repeating": {
         "title": "Movimientos recurrentes",
         "body": "Elige Repetir al añadir el alquiler, un sueldo o una suscripción, y volverá en su día."
@@ -1965,6 +1971,14 @@
       "spendable": {
         "title": "Disponible para gastar",
         "body": "Los ahorros y las inversiones quedan fuera del total de Inicio y se muestran como apartados. Cámbialo en cualquier cuenta."
+      },
+      "goals": {
+        "title": "Objetivos de ahorro",
+        "body": "Pon un importe y una fecha en Plan y mira cuánto apartar cada mes para llegar."
+      },
+      "goalMoney": {
+        "title": "En una cuenta o contado a mano",
+        "body": "Elige la cuenta en la que ahorras y su saldo cuenta solo. O añade a mano lo que apartas."
       }
     }
   },
@@ -2218,5 +2232,153 @@
       "failedBody": "No se cambió nada. Inténtalo de nuevo.",
       "ok": "Aceptar"
     }
+  },
+  "goals": {
+    "add": "Añadir un objetivo",
+    "row": {
+      "of": "{{saved}} de {{target}}",
+      "dueNow": "{{amount}} por apartar este mes",
+      "done": "Hecho por este mes",
+      "lastMonth": "{{amount}} antes del {{date}}",
+      "late": "Su fecha ha pasado",
+      "left": "Faltan {{amount}}",
+      "reached": "Alcanzado",
+      "saved": "{{saved}} ahorrados",
+      "stopped": "Detenido",
+      "noAccount": "Se eliminó su cuenta"
+    },
+    "head": {
+      "reached": "Alcanzado",
+      "saved": "Ahorrado hasta ahora",
+      "inAccount": "En {{account}}",
+      "byHand": "Contado a mano",
+      "noAccount": "Sin cuenta",
+      "by": "Para: {{date}}",
+      "late": "Con retraso",
+      "progress": "{{percent}} % de {{target}}",
+      "progressLabel": "Cuánto hay ahorrado",
+      "takeOut": "Sacar",
+      "addMoney": "Añadir dinero",
+      "transferIn": "Transferir dinero",
+      "change": "Cambiar objetivo",
+      "stopped": "Detenido"
+    },
+    "plan": {
+      "targetReached": "Alcanzado",
+      "targetBy": "Para: {{date}}",
+      "title": "Mes a mes",
+      "before": "Ya estaba",
+      "takenOut": "Sacado",
+      "soFar": "Hasta ahora",
+      "toSetAside": "{{amount}} por apartar",
+      "moreToSetAside": "{{amount}} más por apartar",
+      "then_one": "{{count}} mes más",
+      "then_other": "{{count}} meses más",
+      "then_many": "{{count}} meses más",
+      "each": "Lo mismo en cada uno",
+      "left": "Falta",
+      "target": "La cantidad completa",
+      "thisMonth": "Este mes",
+      "done": "Listo"
+    },
+    "money": {
+      "out": "Sacar",
+      "in": "Añadir dinero",
+      "hint": "Esto solo cambia el objetivo. No se mueve el saldo de ninguna cuenta.",
+      "month": "Lo de este mes, {{amount}}",
+      "left": "Todo lo que falta, {{amount}}",
+      "all": "Todo, {{amount}}",
+      "tooMuch": "Tiene {{amount}}",
+      "added": "{{amount}} añadidos",
+      "takenOut": "{{amount}} sacados",
+      "amount": "Importe"
+    },
+    "goal": {
+      "edit": "Cambiar objetivo",
+      "notFound": "Este objetivo ya no existe",
+      "manage": "Gestionar objetivo",
+      "delete": "Eliminar objetivo",
+      "deleteConfirm": "Eliminar objetivo",
+      "deleteTitle": "¿Eliminar este objetivo?",
+      "deleteBody": "La cuenta y todo lo registrado en ella se quedan. Solo desaparece el objetivo.",
+      "deleteBodyHand": "Lo que contaste para él se va con él. Tus cuentas se quedan como están.",
+      "deleted": "Objetivo eliminado",
+      "keep": "Conservar",
+      "failed": "No se pudo guardar",
+      "failedBody": "No se cambió nada. Inténtalo de nuevo.",
+      "ok": "Aceptar"
+    },
+    "form": {
+      "editTitle": "Cambiar objetivo",
+      "newTitle": "Nuevo objetivo",
+      "target": "Importe del objetivo",
+      "perMonth": "Con {{amount}} al mes lo consigues",
+      "allNow": "Con {{amount}} este mes lo consigues",
+      "already": "Ya tienes esa cantidad",
+      "goal": "Objetivo:",
+      "namePlaceholder": "Vacaciones, móvil nuevo…",
+      "by": "Para",
+      "noDate": "Sin fecha",
+      "pickDate": "¿Para cuándo?",
+      "clearDate": "Quitar la fecha",
+      "source": "Dónde está el dinero:",
+      "inAccount": "En una cuenta",
+      "byHand": "Lo contaré a mano",
+      "noneFree": "Todas las cuentas que pueden alimentar un objetivo ya alimentan uno.",
+      "accountHint": "Cuenta todo el saldo: {{amount}}",
+      "opening": "Al empezar",
+      "iconGoals": "Para ahorrar",
+      "create": "Añadir objetivo",
+      "created": "Objetivo añadido",
+      "blocked": {
+        "target": "Escribe el importe del objetivo para guardar",
+        "name": "Ponle un nombre para guardar",
+        "account": "Elige la cuenta que lo alimenta"
+      },
+      "accountTaken": "Esa cuenta ya alimenta un objetivo. Elige otra.",
+      "discard": {
+        "title": "¿Descartar este objetivo?",
+        "titleEdit": "¿Descartar tus cambios?",
+        "body": "Lo que has escrito no se guardará.",
+        "confirm": "Descartar",
+        "cancel": "Seguir editando"
+      },
+      "saveFailed": "No se pudo guardar",
+      "saveFailedBody": "No se cambió nada. Inténtalo de nuevo.",
+      "name": "Nombre",
+      "chooseAccount": "Elegir una cuenta",
+      "currency": "Moneda",
+      "pickCurrency": "¿Qué moneda?",
+      "icon": "Icono:",
+      "save": "Guardar cambios",
+      "changesSaved": "Cambios guardados"
+    },
+    "next": {
+      "dueNow": "Aparta {{amount}} este mes para tenerlo el {{date}}.",
+      "dueMore": "Aparta {{amount}} más este mes para tenerlo el {{date}}.",
+      "done": "Este mes ya está. Lo siguiente: {{amount}} en {{month}}.",
+      "noDate": "Elige una fecha para ver cuánto apartar cada mes.",
+      "late": "Su fecha, {{date}}, ha pasado. Elige otra para ver cuánto apartar cada mes.",
+      "reached": "Tienes lo que querías ahorrar.",
+      "stopped": "Su cuenta se eliminó. Elige otra o cuéntalo a mano."
+    },
+    "limit": {
+      "reached_one": "El plan gratuito admite {{count}} objetivo. Pro no tiene límite.",
+      "reached_other": "El plan gratuito admite {{count}} objetivos. Pro no tiene límite.",
+      "reached_many": "El plan gratuito admite {{count}} objetivos. Pro no tiene límite.",
+      "seePro": "Ver Pro"
+    },
+    "reached": {
+      "title": "Objetivo alcanzado",
+      "headline": "Has ahorrado para {{name}}",
+      "body": "Los {{target}} están ahí. Se queda en Plan hasta que lo elimines.",
+      "done": "Listo"
+    },
+    "empty": {
+      "title": "Ahorra para algo",
+      "body": "Pon un importe y una fecha, y Fintraq muestra cuánto apartar cada mes para llegar."
+    },
+    "close": "Cerrar",
+    "back": "Atrás"
   }
 }

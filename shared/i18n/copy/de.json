@@ -55,7 +55,8 @@
       "failed": "Das hat nicht geklappt",
       "failedBody": "Es wurde nichts geändert. Versuch es noch einmal.",
       "ok": "OK",
-      "putAside": "Zurückgelegt"
+      "putAside": "Zurückgelegt",
+      "deleteBodyGoal": "Es speist dein Ziel „{{goal}}“, das stoppt, bis du ein anderes Konto wählst. Auf dem Konto ist nichts erfasst. Das lässt sich nicht rückgängig machen."
     },
     "form": {
       "newTitle": "Neues Konto",
@@ -1335,6 +1336,11 @@
       "title": "Budgets",
       "add": "Hinzufügen",
       "hint": "Was diesen Monat übrig ist"
+    },
+    "goals": {
+      "hint": "Wofür du sparst",
+      "title": "Ziele",
+      "add": "Hinzufügen"
     }
   },
   "pro": {
@@ -1421,7 +1427,7 @@
       },
       "unlimited": {
         "title": "Keine Limits",
-        "description": "Mehr als {{people}} Personen, {{loans}} Darlehen, {{budgets}} Budget und {{recurring}} wiederkehrende Buchungen."
+        "description": "Mehr als {{people}} Personen, {{loans}} Darlehen, {{budgets}} Budget, {{recurring}} wiederkehrende Buchungen und {{goals}} Ziel."
       }
     },
     "paywall": {
@@ -1931,7 +1937,7 @@
         "title": "Budgets",
         "body": "Lege unter Planen ein Monatslimit für eine Kategorie fest und sieh beim Ausgeben, was übrig ist."
       },
-      "titleLatest": "Neu in Fintraq 2.1",
+      "titleLatest": "Neu in Fintraq 2.2",
       "repeating": {
         "title": "Wiederkehrende Buchungen",
         "body": "Wähle Wiederholen, wenn du Miete, ein Gehalt oder ein Abo hinzufügst, und es kommt an seinem Tag wieder."
@@ -1943,6 +1949,14 @@
       "spendable": {
         "title": "Verfügbar",
         "body": "Sparen und Investments zählen nicht zur Summe auf Start und stehen als zurückgelegt da. Bei jedem Konto änderbar."
+      },
+      "goals": {
+        "title": "Sparziele",
+        "body": "Lege unter Planen einen Betrag und ein Datum fest und sieh, was du jeden Monat zurücklegen musst."
+      },
+      "goalMoney": {
+        "title": "Auf einem Konto oder von Hand gezählt",
+        "body": "Wähle das Konto, auf dem du sparst, und sein Kontostand zählt von selbst. Oder trage von Hand ein, was du zurücklegst."
       }
     }
   },
@@ -2190,5 +2204,151 @@
       "failedBody": "Nichts wurde geändert. Versuche es erneut.",
       "ok": "OK"
     }
+  },
+  "goals": {
+    "add": "Ziel hinzufügen",
+    "row": {
+      "of": "{{saved}} von {{target}}",
+      "dueNow": "{{amount}} diesen Monat zurücklegen",
+      "done": "Für diesen Monat erledigt",
+      "lastMonth": "{{amount}} bis {{date}}",
+      "late": "Das Datum ist vorbei",
+      "left": "Noch {{amount}}",
+      "reached": "Erreicht",
+      "saved": "{{saved}} gespart",
+      "stopped": "Gestoppt",
+      "noAccount": "Sein Konto wurde gelöscht"
+    },
+    "head": {
+      "reached": "Erreicht",
+      "saved": "Bisher gespart",
+      "inAccount": "Auf {{account}}",
+      "byHand": "Von Hand gezählt",
+      "noAccount": "Kein Konto",
+      "by": "Bis {{date}}",
+      "late": "Verspätet",
+      "progress": "{{percent}} % von {{target}}",
+      "progressLabel": "Wie viel gespart ist",
+      "takeOut": "Entnehmen",
+      "addMoney": "Geld hinzufügen",
+      "transferIn": "Geld umbuchen",
+      "change": "Ziel ändern",
+      "stopped": "Gestoppt"
+    },
+    "plan": {
+      "targetReached": "Erreicht",
+      "targetBy": "Bis {{date}}",
+      "title": "Monat für Monat",
+      "before": "Schon da",
+      "takenOut": "Entnommen",
+      "soFar": "Bisher",
+      "toSetAside": "{{amount}} zurücklegen",
+      "moreToSetAside": "Noch {{amount}} zurücklegen",
+      "then_one": "{{count}} weiterer Monat",
+      "then_other": "{{count}} weitere Monate",
+      "each": "Jeden Monat gleich viel",
+      "left": "Fehlt noch",
+      "target": "Der ganze Betrag",
+      "thisMonth": "Dieser Monat",
+      "done": "Fertig"
+    },
+    "money": {
+      "out": "Entnehmen",
+      "in": "Geld hinzufügen",
+      "hint": "Das ändert nur das Ziel. Kein Kontostand ändert sich.",
+      "month": "{{amount}} für diesen Monat",
+      "left": "Alles, was fehlt, {{amount}}",
+      "all": "Alles, {{amount}}",
+      "tooMuch": "Es enthält {{amount}}",
+      "added": "{{amount}} hinzugefügt",
+      "takenOut": "{{amount}} entnommen",
+      "amount": "Betrag"
+    },
+    "goal": {
+      "edit": "Ziel ändern",
+      "notFound": "Dieses Ziel gibt es nicht mehr",
+      "manage": "Ziel verwalten",
+      "delete": "Ziel löschen",
+      "deleteConfirm": "Ziel löschen",
+      "deleteTitle": "Dieses Ziel löschen?",
+      "deleteBody": "Das Konto und alles darauf Erfasste bleiben. Nur das Ziel verschwindet.",
+      "deleteBodyHand": "Was du dafür gezählt hast, verschwindet mit. Deine Konten bleiben, wie sie sind.",
+      "deleted": "Ziel gelöscht",
+      "keep": "Behalten",
+      "failed": "Speichern nicht möglich",
+      "failedBody": "Es wurde nichts geändert. Versuch es noch einmal.",
+      "ok": "OK"
+    },
+    "form": {
+      "editTitle": "Ziel ändern",
+      "newTitle": "Neues Ziel",
+      "target": "Zielbetrag",
+      "perMonth": "Mit {{amount}} im Monat schaffst du es",
+      "allNow": "Mit {{amount}} diesen Monat schaffst du es",
+      "already": "So viel hast du schon",
+      "goal": "Ziel:",
+      "namePlaceholder": "Urlaub, neues Handy …",
+      "by": "Bis",
+      "noDate": "Kein Datum",
+      "pickDate": "Bis wann?",
+      "clearDate": "Datum entfernen",
+      "source": "Wo das Geld ist:",
+      "inAccount": "Auf einem Konto",
+      "byHand": "Ich zähle von Hand",
+      "noneFree": "Jedes Konto, das ein Ziel speisen kann, speist schon eins.",
+      "accountHint": "Der ganze Kontostand zählt: {{amount}}",
+      "opening": "Am Anfang da",
+      "iconGoals": "Zum Sparen",
+      "create": "Ziel hinzufügen",
+      "created": "Ziel hinzugefügt",
+      "blocked": {
+        "target": "Gib zum Speichern einen Betrag ein",
+        "name": "Gib ihm zum Speichern einen Namen",
+        "account": "Wähle das Konto, das es speist"
+      },
+      "accountTaken": "Dieses Konto speist schon ein Ziel. Wähle ein anderes.",
+      "discard": {
+        "title": "Dieses Ziel verwerfen?",
+        "titleEdit": "Deine Änderungen verwerfen?",
+        "body": "Was du eingegeben hast, wird nicht gespeichert.",
+        "confirm": "Verwerfen",
+        "cancel": "Weiter bearbeiten"
+      },
+      "saveFailed": "Speichern nicht möglich",
+      "saveFailedBody": "Es wurde nichts geändert. Versuch es noch einmal.",
+      "name": "Name",
+      "chooseAccount": "Konto auswählen",
+      "currency": "Währung",
+      "pickCurrency": "Welche Währung?",
+      "icon": "Symbol:",
+      "save": "Änderungen speichern",
+      "changesSaved": "Änderungen gespeichert"
+    },
+    "next": {
+      "dueNow": "Lege diesen Monat {{amount}} zurück, um es bis {{date}} zu schaffen.",
+      "dueMore": "Lege diesen Monat noch {{amount}} zurück, um es bis {{date}} zu schaffen.",
+      "done": "Dieser Monat ist erledigt. Als Nächstes {{amount}} im {{month}}.",
+      "noDate": "Wähle ein Datum, um zu sehen, was du jeden Monat zurücklegen musst.",
+      "late": "Das Datum, {{date}}, ist vorbei. Wähle ein neues, um zu sehen, was du jeden Monat zurücklegen musst.",
+      "reached": "Du hast, was du sparen wolltest.",
+      "stopped": "Das Konto wurde gelöscht. Wähle ein anderes oder zähle von Hand."
+    },
+    "limit": {
+      "reached_one": "Im kostenlosen Tarif ist {{count}} Ziel möglich. Pro hat kein Limit.",
+      "reached_other": "Im kostenlosen Tarif sind {{count}} Ziele möglich. Pro hat kein Limit.",
+      "seePro": "Pro ansehen"
+    },
+    "reached": {
+      "title": "Ziel erreicht",
+      "headline": "Du hast für {{name}} gespart",
+      "body": "Die ganzen {{target}} sind da. Es bleibt unter „Planen“, bis du es löschst.",
+      "done": "Fertig"
+    },
+    "empty": {
+      "title": "Spare für etwas",
+      "body": "Lege einen Betrag und ein Datum fest, und Fintraq zeigt, was du jeden Monat zurücklegen musst."
+    },
+    "close": "Schließen",
+    "back": "Zurück"
   }
 }

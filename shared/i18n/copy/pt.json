@@ -57,7 +57,8 @@
       "failed": "Não foi possível",
       "failedBody": "Nada foi alterado. Tente de novo.",
       "ok": "OK",
-      "putAside": "Guardado"
+      "putAside": "Guardado",
+      "deleteBodyGoal": "Ela alimenta sua meta “{{goal}}”, que para até você escolher outra conta. Não há nada registrado na conta. Isso não pode ser desfeito."
     },
     "form": {
       "newTitle": "Nova conta",
@@ -1354,6 +1355,11 @@
       "title": "Orçamentos",
       "add": "Adicionar",
       "hint": "O que resta neste mês"
+    },
+    "goals": {
+      "hint": "Para o que você está guardando",
+      "title": "Metas",
+      "add": "Adicionar"
     }
   },
   "pro": {
@@ -1440,7 +1446,7 @@
       },
       "unlimited": {
         "title": "Sem limites",
-        "description": "Mais de {{people}} pessoas, {{loans}} empréstimos, {{budgets}} orçamento e {{recurring}} transações recorrentes."
+        "description": "Mais de {{people}} pessoas, {{loans}} empréstimos, {{budgets}} orçamento, {{recurring}} transações recorrentes e {{goals}} meta."
       }
     },
     "paywall": {
@@ -1953,7 +1959,7 @@
         "title": "Orçamentos",
         "body": "Defina um limite mensal para uma categoria em Planejar e veja o que resta conforme você gasta."
       },
-      "titleLatest": "Novidades no Fintraq 2.1",
+      "titleLatest": "Novidades no Fintraq 2.2",
       "repeating": {
         "title": "Transações recorrentes",
         "body": "Escolha Repetir ao adicionar o aluguel, um salário ou uma assinatura, e ele volta no dia certo."
@@ -1965,6 +1971,14 @@
       "spendable": {
         "title": "Disponível para gastar",
         "body": "Poupança e investimentos ficam fora do total do Início e aparecem como guardados. Mude em qualquer conta."
+      },
+      "goals": {
+        "title": "Metas de economia",
+        "body": "Defina um valor e uma data em Planejar e veja quanto separar por mês para chegar lá."
+      },
+      "goalMoney": {
+        "title": "Em uma conta ou contada à mão",
+        "body": "Escolha a conta em que você guarda e o saldo dela conta sozinho. Ou adicione à mão o que você separa."
       }
     }
   },
@@ -2218,5 +2232,153 @@
       "failedBody": "Nada foi alterado. Tente de novo.",
       "ok": "OK"
     }
+  },
+  "goals": {
+    "add": "Adicionar uma meta",
+    "row": {
+      "of": "{{saved}} de {{target}}",
+      "dueNow": "{{amount}} para separar neste mês",
+      "done": "Feito neste mês",
+      "lastMonth": "{{amount}} até {{date}}",
+      "late": "A data já passou",
+      "left": "Faltam {{amount}}",
+      "reached": "Alcançada",
+      "saved": "{{saved}} guardados",
+      "stopped": "Parada",
+      "noAccount": "A conta dela foi excluída"
+    },
+    "head": {
+      "reached": "Alcançada",
+      "saved": "Guardado até agora",
+      "inAccount": "Em {{account}}",
+      "byHand": "Contada à mão",
+      "noAccount": "Sem conta",
+      "by": "Até {{date}}",
+      "late": "Atrasado",
+      "progress": "{{percent}}% de {{target}}",
+      "progressLabel": "Quanto está guardado",
+      "takeOut": "Retirar",
+      "addMoney": "Adicionar dinheiro",
+      "transferIn": "Transferir dinheiro",
+      "change": "Alterar meta",
+      "stopped": "Parada"
+    },
+    "plan": {
+      "targetReached": "Alcançada",
+      "targetBy": "Até {{date}}",
+      "title": "Mês a mês",
+      "before": "Já havia",
+      "takenOut": "Retirado",
+      "soFar": "Até agora",
+      "toSetAside": "{{amount}} para separar",
+      "moreToSetAside": "Mais {{amount}} para separar",
+      "then_one": "Mais {{count}} mês",
+      "then_other": "Mais {{count}} meses",
+      "then_many": "Mais {{count}} meses",
+      "each": "O mesmo em cada um",
+      "left": "Ainda falta",
+      "target": "O valor inteiro",
+      "thisMonth": "Este mês",
+      "done": "Concluir"
+    },
+    "money": {
+      "out": "Retirar",
+      "in": "Adicionar dinheiro",
+      "hint": "Isso muda só a meta. O saldo de nenhuma conta muda.",
+      "month": "Os {{amount}} deste mês",
+      "left": "Tudo o que falta, {{amount}}",
+      "all": "Tudo, {{amount}}",
+      "tooMuch": "Ela tem {{amount}}",
+      "added": "{{amount}} adicionados",
+      "takenOut": "{{amount}} retirados",
+      "amount": "Valor"
+    },
+    "goal": {
+      "edit": "Alterar meta",
+      "notFound": "Esta meta não existe mais",
+      "manage": "Gerenciar meta",
+      "delete": "Excluir meta",
+      "deleteConfirm": "Excluir meta",
+      "deleteTitle": "Excluir esta meta?",
+      "deleteBody": "A conta e tudo o que está registrado nela ficam. Só a meta sai.",
+      "deleteBodyHand": "O que você contou para ela sai junto. Suas contas ficam como estão.",
+      "deleted": "Meta excluída",
+      "keep": "Manter",
+      "failed": "Não foi possível salvar",
+      "failedBody": "Nada foi alterado. Tente de novo.",
+      "ok": "OK"
+    },
+    "form": {
+      "editTitle": "Alterar meta",
+      "newTitle": "Nova meta",
+      "target": "Valor da meta",
+      "perMonth": "Com {{amount}} por mês você chega lá",
+      "allNow": "Com {{amount}} neste mês você chega lá",
+      "already": "Você já tem esse valor",
+      "goal": "Meta:",
+      "namePlaceholder": "Férias, celular novo…",
+      "by": "Até",
+      "noDate": "Sem data",
+      "pickDate": "Até quando?",
+      "clearDate": "Remover a data",
+      "source": "Onde está o dinheiro:",
+      "inAccount": "Em uma conta",
+      "byHand": "Vou contar à mão",
+      "noneFree": "Toda conta que pode alimentar uma meta já alimenta uma.",
+      "accountHint": "O saldo inteiro conta: {{amount}}",
+      "opening": "No começo",
+      "iconGoals": "Para guardar",
+      "create": "Adicionar meta",
+      "created": "Meta adicionada",
+      "blocked": {
+        "target": "Digite o valor da meta para salvar",
+        "name": "Dê um nome para salvar",
+        "account": "Escolha a conta que a alimenta"
+      },
+      "accountTaken": "Essa conta já alimenta uma meta. Escolha outra.",
+      "discard": {
+        "title": "Descartar esta meta?",
+        "titleEdit": "Descartar suas alterações?",
+        "body": "O que você digitou não será salvo.",
+        "confirm": "Descartar",
+        "cancel": "Continuar editando"
+      },
+      "saveFailed": "Não foi possível salvar",
+      "saveFailedBody": "Nada foi alterado. Tente de novo.",
+      "name": "Nome",
+      "chooseAccount": "Escolher uma conta",
+      "currency": "Moeda",
+      "pickCurrency": "Qual moeda?",
+      "icon": "Ícone:",
+      "save": "Salvar alterações",
+      "changesSaved": "Alterações salvas"
+    },
+    "next": {
+      "dueNow": "Separe {{amount}} neste mês para conseguir até {{date}}.",
+      "dueMore": "Separe mais {{amount}} neste mês para conseguir até {{date}}.",
+      "done": "Este mês está feito. O próximo é {{amount}} em {{month}}.",
+      "noDate": "Escolha uma data para ver quanto separar por mês.",
+      "late": "A data, {{date}}, já passou. Escolha outra para ver quanto separar por mês.",
+      "reached": "Você tem o que queria guardar.",
+      "stopped": "A conta dela foi excluída. Escolha outra ou conte à mão."
+    },
+    "limit": {
+      "reached_one": "O plano gratuito mantém {{count}} meta. O Pro não tem limite.",
+      "reached_other": "O plano gratuito mantém {{count}} metas. O Pro não tem limite.",
+      "reached_many": "O plano gratuito mantém {{count}} metas. O Pro não tem limite.",
+      "seePro": "Ver o Pro"
+    },
+    "reached": {
+      "title": "Meta alcançada",
+      "headline": "Você guardou para {{name}}",
+      "body": "Os {{target}} estão lá. Ela fica em Planejar até você excluir.",
+      "done": "Concluir"
+    },
+    "empty": {
+      "title": "Guarde para algo",
+      "body": "Defina um valor e uma data, e o Fintraq mostra quanto separar por mês para chegar lá."
+    },
+    "close": "Fechar",
+    "back": "Voltar"
   }
 }

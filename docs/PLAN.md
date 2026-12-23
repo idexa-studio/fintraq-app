@@ -33,7 +33,7 @@ Marks: `[ ]` to do · `[x]` done · `[~]` in progress · `[!]` blocked (say on w
 | G | Release 1: the redesign | 48 | 16 | In progress |
 | H | Version 2.1: budgets | 45 | 36 | In progress |
 | I | Release 2.1.0: repeating items | 34 | 26 | In progress |
-| J | Version 2.3: goals and the net worth trend | 20 | 0 |  |
+| J | Version 2.3: goals and the net worth trend | 23 | 3 | In progress |
 | K | Version 2.4: safe to spend and the monthly statement | 18 | 0 |  |
 | L | iPhone on the App Store | 8 | 0 |  |
 | M | To reconsider after 2.4 | 4 | 0 |  |
@@ -705,6 +705,12 @@ budgets at once. The names above and the phase headings ("Version 2.1" to
 here on: repeating items 2.1, goals and the net worth trend 2.2, safe to spend
 and the statement 2.3.
 
+## Release 2.2.0 (2026-12-23)
+
+Savings goals (phase J1), with what was merged to `main` after 2.1.0 (phase R: review asks, Rate
+Fintraq, setup without a name). The owner asked for it to be released once goals were done, so the
+net worth trend (J2) moves to a later release. Open: J3.04, J3.05 and J3.07.
+
 ## Release 2.1.0 (branch `release/2.1.0`, from 2.0.2)
 
 Decided by the owner on 2026-10-21. From this release on, work goes by release, not
@@ -986,15 +992,25 @@ Done when: a free user can save towards one goal and see how much to set aside
 each month, and a Pro user sees what they are worth month by month.
 
 ### J1. Goals
-- [ ] J1.01 Decisions written down: whether a goal is tied to an account or counted by hand, what "set aside each month" means when the date has passed
-- [ ] J1.02 Gallery: a goal with its ring, the goal screen's head, the reached-goal moment; approved by the owner
-- [ ] J1.03 `goals` table (name, target, date, linked account, icon, colour); generated migration; backup format version raised; older backups restore
-- [ ] J1.04 Repository and the "set aside each month" rule, with tests
-- [ ] J1.05 Goals on the Plan tab
-- [ ] J1.06 Goal screen and form
-- [ ] J1.07 The moment a goal is reached
-- [ ] J1.08 A second goal on the free plan leads to the paywall
+- [x] J1.01 Decisions written down: whether a goal is tied to an account or counted by hand, what "set aside each month" means when the date has passed
+  - Written 2026-12-23 as "How a goal works" in `docs/PRODUCT.md`; confirmed by the owner with J1.02
+- [x] J1.02 Gallery: a goal's row, the goal screen's head and its months, the reached-goal moment; approved by the owner
+  - Built 2026-12-23 as the gallery's `goals` section (`GoalRow`, `GoalHead`, `GoalPlan`, `GoalReached` in `features/goals`), from components the app already has, in the shape of a loan's page: the card with what is saved and what to do next, then a `Timeline` of the months behind and ahead. A ring and a vessel filling with waves were tried and dropped the same day ("should follow the aesthetic of the app"). Looked at, light and dark, only as a browser drawing of the same components, not on a phone. Accepted by the owner 2026-12-23
+- [~] J1.03 `goals` table (name, target, date, linked account, icon, colour); generated migration; backup format version raised; older backups restore
+  - Built 2026-12-23: `drizzle/0012_goals.sql`, two new tables (`goals`, and `goal_contributions` for money counted by hand) and their indexes; `migration-0012.test.ts` runs it over 2.1.0-shaped data and every record is unchanged. Backup format 4; an older file restores with no goals, tested. Erase everything clears goals. Open: applied on a phone carrying 2.1.0 data
+- [~] J1.04 Repository and the "set aside each month" rule, with tests
+  - Built 2026-12-23: the rules in `shared/calc/goals.ts`, tested; `data/repositories/goals.ts`, tested by running its real queries over the real migrations on Node's SQLite. Open: run on a phone
+- [~] J1.05 Goals on the Plan tab
+  - Built 2026-12-23: a section before Loans, unfinished goals first, the nearest date at the top. J1.05 to J1.08 and J1.10 were looked at, light and dark, as a browser drawing of the real screens. Open for all of them: seen on a phone (J3.04)
+- [~] J1.06 Goal screen and form
+  - Built 2026-12-23: `/goals/[id]`, `/goals/new`, `/goals/[id]/edit`. A goal counted by hand has Add money and Take out in a sheet; one fed by an account opens Add as a transfer into that account
+- [~] J1.07 The moment a goal is reached
+  - Built 2026-12-23: a sheet on the goal and on Plan, said once and remembered in `goals.reached_on`
+- [~] J1.08 A second goal on the free plan leads to the paywall
+  - Built 2026-12-23: Add on Plan asks the Pro registry, as budgets do; the form checks again
 - [ ] J1.09 Shared checklist
+- [~] J1.10 Deleting an account that feeds a goal says so before it does
+  - Built 2026-12-23: the question names the goal, which stops and says why until it is given another account
 
 ### J2. Net worth over time (Pro)
 - [ ] J2.01 Month-end net worth worked out from the transaction history, per currency, with tests (opening balances, transfers, deleted accounts)
@@ -1003,13 +1019,20 @@ each month, and a Pro user sees what they are worth month by month.
 - [ ] J2.04 What a free user sees in its place
 
 ### J3. Ship
-- [ ] J3.01 `goals` and `netWorthTrend` marked `live` in the registry
-- [ ] J3.02 English copy and the 12 translations
-- [ ] J3.03 Analytics events added to the catalogue
+- [~] J3.01 `goals` and `netWorthTrend` marked `live` in the registry
+  - `goals` is live since 2026-12-23; `netWorthTrend` waits for J2
+- [~] J3.02 English copy and the 12 translations
+  - Goals written 2026-12-23 (`goals` namespace, and lines in plan, accounts and pro): 125 lines in each of the twelve languages, machine translations like the rest, wanting a native reader; `--check` is complete. The net worth trend waits for J2
+- [~] J3.03 Analytics events added to the catalogue
+  - Goals added 2026-12-23: `goal_saved` (account or by hand, with a date or not, made or changed), `goal_money` (in or out) and `goal_reached`. No amounts, names or ids. The params `source`, `dated`, `mode` and `way` want custom definitions in the GA4 console (owner). The net worth trend waits for J2
 - [ ] J3.04 Seen on the Android phone and on the iPhone, light and dark
 - [ ] J3.05 Upgrade test from 2.2 with real data, on the release build
-- [ ] J3.06 Store listing, screenshots and release notes
+- [~] J3.06 Store listing, screenshots and release notes
+  - Release notes for 2.2.0 written 2026-12-23 in `update-note.txt`: 15 store languages, the longest 475 characters of Play's 500. Open: the listing and its screenshots do not show goals yet
 - [ ] J3.07 Staged rollout, with the owner's go or no-go at each step
+- [~] J3.08 "What is new" for 2.2.0: goals for someone coming from 2.1; goals with what 2.1 added for someone still on 2.0; the new look with both for someone from 1.2.4 (`whatsNewNote`, tested). In the 12 languages. Open: seen on a phone
+- [x] J3.09 Version 2.2.0 in `app.json` and `package.json`, and the lock file mended
+  - `npm ci` refused `package-lock.json` (two optional `typescript@5.9.3` entries were missing), which is what a cloud build runs; the two entries are added and nothing else in it changed
 
 ---
 

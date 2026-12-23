@@ -205,4 +205,17 @@ export const CATEGORY_ICON_GROUPS: IconGroup[] = [
   },
 ];
 
+// ── Goal ─────────────────────────────────────────────────────────────────────
+
+/** What people save for most, offered first. All are names already saved on accounts or categories. */
+export const GOAL_ICONS = ['flag', 'airplane', 'home', 'car', 'gift', 'school', 'laptop', 'smartphone', 'shield', 'heart', 'umbrella', 'star'] as const;
+
+type GoalIconGroup = { label: Exclude<IconGroupLabel, 'walletsCards' | 'savingsInvestments' | 'businessWork' | 'goals' | 'other'>; icons: readonly string[] };
+
+/** The category icons, less those already offered first and the groups about spending rather than a thing to save for. */
+export const GOAL_ICON_GROUPS: GoalIconGroup[] = (['transport', 'homeUtilities', 'healthFitness', 'tech', 'shopping', 'entertainment', 'education', 'personal'] as const).map((label) => ({
+  label,
+  icons: (CATEGORY_ICON_GROUPS.find((group) => group.label === label)?.icons ?? []).filter((icon) => !(GOAL_ICONS as readonly string[]).includes(icon)),
+}));
+
 export const CATEGORY_COLORS = PALETTE_COLORS;

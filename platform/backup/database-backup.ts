@@ -1,6 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import { db, getExpoDb, resetDbConnections } from '@/data/db/client';
-import { accounts, budgets, categories, loans, payments, persons, recurringRules, seederState } from '@/data/db/schema';
+import { accounts, budgets, categories, goalContributions, goals, loans, payments, persons, recurringRules, seederState } from '@/data/db/schema';
 import { runSeeds } from '@/data/db/seeds/runner';
 import { readStoredProfile, saveProfile } from '@/shared/settings/profile';
 import type { UserProfile } from '@/shared/settings/profile';
@@ -18,9 +18,9 @@ import {
 } from '@/data/backup/snapshot';
 
 // 2: `budgets` added. 3 (release 2.1.0): repeating items, and the fields that go with them on
-// accounts and transactions. An older reader ignores what it does not know; an older file
+// accounts and transactions. 4 (release 2.2.0): `goals` and `goalContributions`. An older reader ignores what it does not know; an older file
 // restores with none of them.
-const BACKUP_FORMAT_VERSION = 3;
+const BACKUP_FORMAT_VERSION = 4;
 // Lets in-flight reads on the old connection settle before the tables are replaced.
 const CONNECTION_DRAIN_MS = 150;
 
@@ -57,6 +57,8 @@ export const DatabaseBackupService = {
       payments: tx.select().from(payments).all(),
       budgets: tx.select().from(budgets).all(),
       recurringRules: tx.select().from(recurringRules).all(),
+      goals: tx.select().from(goals).all(),
+      goalContributions: tx.select().from(goalContributions).all(),
       seederState: tx.select().from(seederState).all(),
     }));
 
@@ -74,6 +76,7 @@ export const DatabaseBackupService = {
         payments: data.payments.length,
         budgets: data.budgets?.length ?? 0,
         recurringRules: data.recurringRules?.length ?? 0,
+        goals: data.goals?.length ?? 0,
       },
     };
 

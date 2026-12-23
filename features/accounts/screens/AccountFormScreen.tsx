@@ -1,5 +1,5 @@
 import {
-  FormBlock, FieldStack, AmountField, Button, Card, Chip, Dialog, Divider, Emblem, Header, IconCircle, ListRow, MarkGrid, Message, Money, Screen, Skeleton, SwatchGrid, Switch, Text, TextField, pastelOf,
+  FormBlock, FieldStack, AmountField, Button, Card, Chip, Dialog, Divider, Emblem, Header, IconCircle, ListRow, MarkGrid, Message, Money, Screen, Skeleton, SwatchGrid, Switch, Text, TextField,
   useStyles, useTheme, useToast,
 } from '@/design';
 import type { Theme } from '@/design';
@@ -10,7 +10,7 @@ import { CurrencyPicker } from '@/features/accounts/components/CurrencyPicker';
 import { countsAsSpendable } from '@/features/accounts/spendable';
 import { useAccount, useAccountUsage, useAccounts, useCreateAccount, useUpdateAccount } from '@/features/accounts/hooks/accounts';
 import { useSettings } from '@/features/settings';
-import { useLeaveGuard } from '@/features/shell';
+import { useColorSwatches, useLeaveGuard } from '@/features/shell';
 import { Analytics } from '@/platform/telemetry';
 import { OFFERED_COLORS } from '@/shared/contracts/pickers';
 import { currencyName, getCurrencySymbol, sortCurrenciesWithDefault } from '@/shared/currency/currencies';
@@ -66,6 +66,7 @@ export function AccountFormScreen({ accountId }: AccountFormOptions) {
   }
 
   const guard = useLeaveGuard(isChanged(draft, initial));
+  const swatches = useColorSwatches(initial.color);
   const set = <K extends keyof AccountDraft>(key: K, value: AccountDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const spendable = countsAsSpendable({ accountType: draft.type, countsAsSpendable: draft.countsAsSpendable });
   const close = () => (router.canGoBack() ? router.back() : router.replace('/accounts'));
@@ -95,11 +96,6 @@ export function AccountFormScreen({ accountId }: AccountFormOptions) {
   const blocker = blockerOf(draft, editing);
   const saving = create.isPending || update.isPending;
 
-  // The saved palette is wider than what is offered; an account keeps a colour chosen before.
-  const swatches = [
-    ...OFFERED_COLORS.map((color) => ({ key: color.hex, color: pastelOf(color.hex), label: t(`common:colors.${color.name}`) })),
-    ...(OFFERED_COLORS.some((color) => color.hex === initial.color) ? [] : [{ key: initial.color, color: pastelOf(initial.color), label: t('common:colors.current') }]),
-  ];
   const showMore = more || !!initial.holderName || !!initial.accountNumber;
 
   const save = async () => {

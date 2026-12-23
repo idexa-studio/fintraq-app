@@ -52,5 +52,8 @@ describe('Pro registry', () => {
     expect(FREE_LIMITS.recurring).toBe(2);
     expect(isOverFreeLimit('recurring', 1)).toBe(false);
     expect(isOverFreeLimit('recurring', 2)).toBe(true);
+    // Goals (release 2.2.0): one on the free plan, a second needs Pro.
+    expect(isOverFreeLimit('goals', 0)).toBe(false);
+    expect(isOverFreeLimit('goals', 1)).toBe(true);
   });
 });

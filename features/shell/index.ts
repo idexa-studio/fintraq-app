@@ -10,6 +10,7 @@ export { openStore } from './open-store';
 export { RootLayout } from './RootLayout';
 export { SystemNavBackdrop } from './SystemNavBackdrop';
 export { TelemetryGate } from './TelemetryGate';
+export { useColorSwatches } from './useColorSwatches';
 export { useLauncherShortcuts } from './useLauncherShortcuts';
 export { useLeaveGuard } from './useLeaveGuard';
 export { useNotificationRouting } from './useNotificationRouting';

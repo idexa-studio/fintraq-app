@@ -13,7 +13,7 @@ export default {
   },
   whatsNew: {
     title: 'Fintraq has a new look',
-    titleLatest: 'New in Fintraq 2.1',
+    titleLatest: 'New in Fintraq 2.2',
     done: 'Got it',
     tabs: {
       title: 'Five tabs',
@@ -26,6 +26,14 @@ export default {
     budgets: {
       title: 'Budgets',
       body: 'Set a monthly limit for a category under Plan and see what is left as you spend.',
+    },
+    goals: {
+      title: 'Savings goals',
+      body: 'Set a target and a date under Plan and see what to set aside each month to get there.',
+    },
+    goalMoney: {
+      title: 'Kept in an account, or counted by hand',
+      body: 'Choose the account you save in and its balance counts by itself. Or add what you put aside by hand.',
     },
     repeating: {
       title: 'Repeating items',

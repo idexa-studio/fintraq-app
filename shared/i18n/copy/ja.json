@@ -55,7 +55,8 @@
       "failed": "実行できませんでした",
       "failedBody": "何も変更されていません。もう一度お試しください。",
       "ok": "OK",
-      "putAside": "取り置き"
+      "putAside": "取り置き",
+      "deleteBodyGoal": "この口座は目標「{{goal}}」の資金元です。別の口座を選ぶまで目標は停止します。口座に記録はありません。この操作は取り消せません。"
     },
     "form": {
       "newTitle": "新しい口座",
@@ -1335,6 +1336,11 @@
       "title": "予算",
       "add": "追加",
       "hint": "今月の残り"
+    },
+    "goals": {
+      "hint": "何のために貯めているか",
+      "title": "目標",
+      "add": "追加"
     }
   },
   "pro": {
@@ -1421,7 +1427,7 @@
       },
       "unlimited": {
         "title": "上限なし",
-        "description": "{{people}}人、貸し借り{{loans}}件、予算{{budgets}}件、繰り返しの取引{{recurring}}件を超えて使えます。"
+        "description": "{{people}}人、貸し借り{{loans}}件、予算{{budgets}}件、繰り返しの取引{{recurring}}件、目標{{goals}}件を超えて使えます。"
       }
     },
     "paywall": {
@@ -1931,7 +1937,7 @@
         "title": "予算",
         "body": "「予定」でカテゴリに月の上限を決めると、使うたびに残りがわかります。"
       },
-      "titleLatest": "Fintraq 2.1の新機能",
+      "titleLatest": "Fintraq 2.2の新機能",
       "repeating": {
         "title": "繰り返しの取引",
         "body": "家賃、給料、サブスクを追加するときに「繰り返し」を選ぶと、その日にまた現れます。"
@@ -1943,6 +1949,14 @@
       "spendable": {
         "title": "使えるお金",
         "body": "貯金と投資はホームの合計から外れ、取り置きとして表示されます。口座ごとに変えられます。"
+      },
+      "goals": {
+        "title": "貯金の目標",
+        "body": "「予定」で金額と日付を決めると、毎月いくら取り分ければよいかがわかります。"
+      },
+      "goalMoney": {
+        "title": "口座で、または手で数えて",
+        "body": "貯金している口座を選ぶと、残高が自動で数えられます。取り分けた分を手で追加することもできます。"
       }
     }
   },
@@ -2190,5 +2204,151 @@
       "failedBody": "何も変更されていません。もう一度お試しください。",
       "ok": "OK"
     }
+  },
+  "goals": {
+    "add": "目標を追加",
+    "row": {
+      "of": "{{target}}のうち{{saved}}",
+      "dueNow": "今月は{{amount}}を取り分けます",
+      "done": "今月分は完了",
+      "lastMonth": "{{date}}までに{{amount}}",
+      "late": "期日を過ぎました",
+      "left": "あと{{amount}}",
+      "reached": "達成",
+      "saved": "{{saved}}貯まりました",
+      "stopped": "停止",
+      "noAccount": "口座が削除されました"
+    },
+    "head": {
+      "reached": "達成",
+      "saved": "これまでの貯金",
+      "inAccount": "{{account}}の残高",
+      "byHand": "手で数える",
+      "noAccount": "口座なし",
+      "by": "{{date}}まで",
+      "late": "遅れ",
+      "progress": "{{target}}の{{percent}}%",
+      "progressLabel": "貯まった割合",
+      "takeOut": "取り出す",
+      "addMoney": "お金を追加",
+      "transferIn": "お金を振り替える",
+      "change": "目標を変更",
+      "stopped": "停止"
+    },
+    "plan": {
+      "targetReached": "達成",
+      "targetBy": "{{date}}まで",
+      "title": "月ごと",
+      "before": "もとからある分",
+      "takenOut": "取り出し",
+      "soFar": "これまで",
+      "toSetAside": "{{amount}}を取り分けます",
+      "moreToSetAside": "あと{{amount}}を取り分けます",
+      "then_one": "あと{{count}}か月",
+      "then_other": "あと{{count}}か月",
+      "each": "毎月同じ額",
+      "left": "残り",
+      "target": "全額",
+      "thisMonth": "今月",
+      "done": "完了"
+    },
+    "money": {
+      "out": "取り出す",
+      "in": "お金を追加",
+      "hint": "変わるのは目標だけです。口座の残高は動きません。",
+      "month": "今月分の{{amount}}",
+      "left": "残り全部、{{amount}}",
+      "all": "全部、{{amount}}",
+      "tooMuch": "今あるのは{{amount}}です",
+      "added": "{{amount}}を追加しました",
+      "takenOut": "{{amount}}を取り出しました",
+      "amount": "金額"
+    },
+    "goal": {
+      "edit": "目標を変更",
+      "notFound": "この目標はもうありません",
+      "manage": "目標を管理",
+      "delete": "目標を削除",
+      "deleteConfirm": "目標を削除",
+      "deleteTitle": "この目標を削除しますか？",
+      "deleteBody": "口座とその記録はすべて残ります。なくなるのは目標だけです。",
+      "deleteBodyHand": "この目標のために数えた分も一緒に消えます。口座はそのままです。",
+      "deleted": "目標を削除しました",
+      "keep": "残す",
+      "failed": "保存できませんでした",
+      "failedBody": "何も変更されていません。もう一度お試しください。",
+      "ok": "OK"
+    },
+    "form": {
+      "editTitle": "目標を変更",
+      "newTitle": "新しい目標",
+      "target": "目標額",
+      "perMonth": "毎月{{amount}}で達成できます",
+      "allNow": "今月{{amount}}で達成できます",
+      "already": "すでにこの額があります",
+      "goal": "目標：",
+      "namePlaceholder": "旅行、新しいスマホ…",
+      "by": "期日",
+      "noDate": "日付なし",
+      "pickDate": "いつまで？",
+      "clearDate": "日付を消す",
+      "source": "お金のある場所：",
+      "inAccount": "口座の中",
+      "byHand": "手で数える",
+      "noneFree": "目標に使える口座は、すべて別の目標に使われています。",
+      "accountHint": "残高全体が対象です：{{amount}}",
+      "opening": "はじめにある額",
+      "iconGoals": "貯める目的",
+      "create": "目標を追加",
+      "created": "目標を追加しました",
+      "blocked": {
+        "target": "保存するには目標額を入力してください",
+        "name": "保存するには名前を付けてください",
+        "account": "資金元の口座を選んでください"
+      },
+      "accountTaken": "その口座はすでに別の目標に使われています。別の口座を選んでください。",
+      "discard": {
+        "title": "この目標を破棄しますか？",
+        "titleEdit": "変更を破棄しますか？",
+        "body": "入力した内容は保存されません。",
+        "confirm": "破棄",
+        "cancel": "編集を続ける"
+      },
+      "saveFailed": "保存できませんでした",
+      "saveFailedBody": "何も変更されていません。もう一度お試しください。",
+      "name": "名前",
+      "chooseAccount": "口座を選ぶ",
+      "currency": "通貨",
+      "pickCurrency": "どの通貨ですか？",
+      "icon": "アイコン：",
+      "save": "変更を保存",
+      "changesSaved": "変更を保存しました"
+    },
+    "next": {
+      "dueNow": "{{date}}までに達成するには、今月{{amount}}を取り分けましょう。",
+      "dueMore": "{{date}}までに達成するには、今月あと{{amount}}を取り分けましょう。",
+      "done": "今月分は完了です。次は{{month}}に{{amount}}です。",
+      "noDate": "日付を選ぶと、毎月取り分ける額がわかります。",
+      "late": "期日の{{date}}を過ぎました。新しい日付を選ぶと、毎月取り分ける額がわかります。",
+      "reached": "貯めたかった額がそろいました。",
+      "stopped": "口座が削除されました。別の口座を選ぶか、手で数えてください。"
+    },
+    "limit": {
+      "reached_one": "無料プランで保存できる目標は{{count}}件です。Pro は無制限です。",
+      "reached_other": "無料プランで保存できる目標は{{count}}件です。Pro は無制限です。",
+      "seePro": "Pro を見る"
+    },
+    "reached": {
+      "title": "目標達成",
+      "headline": "{{name}}の分が貯まりました",
+      "body": "{{target}}がそろいました。削除するまで「予定」に残ります。",
+      "done": "完了"
+    },
+    "empty": {
+      "title": "何かのために貯める",
+      "body": "目標額と日付を決めると、毎月いくら取り分ければよいかをFintraqが示します。"
+    },
+    "close": "閉じる",
+    "back": "戻る"
   }
 }

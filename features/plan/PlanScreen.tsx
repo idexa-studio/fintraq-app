@@ -1,6 +1,7 @@
 import type { LoanWithStats } from '@/data/repositories/loans';
 import { Card, Column, Columns, EmptyState, Header, IconCircle, ListGroup, ListRow, LockedCard, Screen, Section, Select, Skeleton, SplitBar, useTheme } from '@/design';
 import { BudgetList, byUrgency, useBudgets } from '@/features/budgets';
+import { GoalList, GoalReachedSheet, byDate, useGoals } from '@/features/goals';
 import { TabTip } from '@/features/guide';
 import { LoanRow, useLoans } from '@/features/loans';
 import { initialsOf } from '@/features/people';
@@ -30,8 +31,8 @@ const UPCOMING_DAYS = 30;
 /**
  * The Plan tab, as sections that each read the same way: a heading, its own
  * "Add", and what it holds. Budgets, repeating items, what is coming in the next
- * 30 days, then loans in the order they need attention. One currency at a time,
- * as on Home. Goals take their place here as they are released.
+ * 30 days, goals, then loans in the order they need attention. One currency at a time,
+ * as on Home.
  */
 export function PlanScreen() {
   const { t } = useTranslation(['plan', 'common', 'recurring']);
@@ -42,6 +43,7 @@ export function PlanScreen() {
   const proCopy = useProCopy();
   const { data: loans, isPending } = useLoans();
   const { data: budgets } = useBudgets();
+  const { data: goals } = useGoals();
   const { data: rules } = useRecurringRules();
   const words = useRepeatWords();
   const day = useToday();
@@ -51,8 +53,9 @@ export function PlanScreen() {
     profile.defaultCurrency,
     ...(loans ?? []).map((loan) => loan.currency),
     ...(budgets ?? []).map((budget) => budget.currency),
+    ...(goals ?? []).map((goal) => goal.currency),
     ...(rules ?? []).flatMap((rule) => (rule.account ? [rule.account.currency] : [])),
-  ])], profile.defaultCurrency), [loans, budgets, rules, profile.defaultCurrency]);
+  ])], profile.defaultCurrency), [loans, budgets, goals, rules, profile.defaultCurrency]);
   const [chosen, setChosen] = useState<string | null>(null);
   const currency = chosen && currencies.includes(chosen) ? chosen : currencies[0]!;
 
@@ -65,6 +68,8 @@ export function PlanScreen() {
   const addBudget = () => (!isPro && isOverFreeLimit('budgets', budgets?.length ?? 0) ? openPaywall('unlimited') : router.push('/budgets/new'));
   // The budget closest to its limit comes first: it is the one being looked for.
   const inCurrency = byUrgency((budgets ?? []).filter((budget) => budget.currency === currency));
+  const addGoal = () => (!isPro && isOverFreeLimit('goals', goals?.length ?? 0) ? openPaywall('unlimited') : router.push('/goals/new'));
+  const goalsHere = byDate((goals ?? []).filter((goal) => goal.currency === currency));
   const open = (loan: LoanWithStats) => router.push({ pathname: '/loans/[id]', params: { id: loan.id } });
 
   // An item whose account was deleted has no currency left: it is shown in every one, as it needs a look.
@@ -119,7 +124,7 @@ export function PlanScreen() {
     />
   );
 
-  if (isPending || !loans || !budgets || !rules) {
+  if (isPending || !loans || !budgets || !goals || !rules) {
     return (
       <Screen tabbed header={header}>
         <Skeleton height={size.row * 2} />
@@ -132,7 +137,7 @@ export function PlanScreen() {
 
   return (
     <Screen tabbed header={header}>
-      {/* On a tablet on its side, budgets stand beside loans. */}
+      {/* On a tablet on its side, budgets stand beside goals and loans. */}
       <Columns>
         <Column>
           <Section title={t('budgets.title')} hint={inCurrency.length ? t('budgets.hint') : undefined} actionLabel={inCurrency.length ? t('budgets.add') : undefined} onAction={addBudget}>
@@ -174,6 +179,10 @@ export function PlanScreen() {
             </Section>
           ) : null}
 
+          <Section title={t('goals.title')} hint={goalsHere.length ? t('goals.hint') : undefined} actionLabel={goalsHere.length ? t('goals.add') : undefined} onAction={addGoal}>
+            <GoalList goals={goalsHere} onOpen={(id) => router.push({ pathname: '/goals/[id]', params: { id } })} onAdd={addGoal} />
+          </Section>
+
           {/* Loans read as budgets do: a heading with its own "Add", then what it holds. */}
           <Section title={t('loans.title')} hint={hasOpen ? t('loans.hint') : undefined} actionLabel={hasOpen ? t('loans.add') : undefined} onAction={lend}>
             <View style={{ gap: size.cardGap }}>
@@ -212,6 +221,7 @@ export function PlanScreen() {
           {soon}
         </Column>
       </Columns>
+      <GoalReachedSheet goals={goals} />
     </Screen>
   );
 }

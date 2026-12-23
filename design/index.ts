@@ -11,6 +11,7 @@ export type { ColorRoles, PastelName } from './tokens/colors';
 
 export { AmountField } from './components/AmountField';
 export { Badge } from './components/Badge';
+export type { BadgeProps } from './components/Badge';
 export { BarChart } from './components/BarChart';
 export { Button } from './components/Button';
 export { Calendar } from './components/Calendar';

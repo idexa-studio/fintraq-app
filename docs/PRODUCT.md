@@ -44,7 +44,7 @@ paywall.
 | --- | --- | --- | --- |
 | **Budgets** | A monthly limit per category or overall, with progress, a warning at 80% and at the limit, and optional rollover of what was left | 1 budget | Next |
 | **Repeating items** | Rent, salary, subscriptions: entered once, then added automatically or offered for one-tap confirmation on the day. An "Upcoming" list shows the next 30 days | 2 items | Live (2.1.0) |
-| **Goals** | A target amount and date, fed from an account; shows what to set aside each month to get there | 1 goal | Later |
+| **Goals** | A target amount and date, fed from an account; shows what to set aside each month to get there | 1 goal | Live (2.2.0) |
 | **Safe to spend** | One number for today: income expected this month, minus bills still to come, minus budgets and goal contributions, divided by the days left | Pro only | Later |
 
 **How a budget works** (decided 2026-10-09, for version 2.1)
@@ -63,6 +63,25 @@ paywall.
 | Free plan | One budget in all. A second is offered through the paywall | As listed above |
 | Pro lapses | Every budget stays, can be changed and deleted; only adding another asks for Pro | The fairness rule below |
 
+**How a goal works** (decided 2026-12-23, for release 2.2.0)
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Where is the money? | In an account, whose whole balance counts, or counted by hand | A savings account is already kept up to date by recording, so nothing is typed twice. By hand covers cash in a jar, or a part of an account |
+| How many goals can one account feed? | One. A second purpose in the same account is counted by hand | The same money would otherwise count towards two goals |
+| Does counting by hand move money? | No. It changes only the goal, never an account's balance | A goal is a plan; the ledger stays what was recorded |
+| Set aside each month | What was left as the month began, shared over the calendar months to the date, this one and the date's own included, rounded up to the cent. What has gone in this month comes off this month's share | Paying this month's share leaves the others as they were, and the amounts always add up to the target in time |
+| More than the share went in | Nothing more is asked this month, and the months ahead ask for less | Getting ahead should show |
+| What each month put in | By account: how its balance moved. By hand: every amount put in or taken out is kept with its day, and what is saved is added up from them; what was there at the start is kept apart | One figure alone could not say what happened, or be checked |
+| In the last month | The whole of what is left, by the date | There is no second month to share it with |
+| The date has passed | No monthly amount. The goal says so and asks for a new date | Dividing by no months left has no honest answer |
+| No date | Allowed. What is saved and what is left, no monthly amount | Not everything has a deadline |
+| Reached | Said once for each goal, even if the balance falls and rises again. The goal stays until deleted | A moment repeated is noise |
+| Its account is deleted | The goal stops and says why, until it is given another account or counted by hand | As a repeating item does |
+| An account below zero | Nothing saved | A debt is not progress |
+| Currency | The account's, or the one chosen when counted by hand | The app converts nothing |
+| Free plan | One goal. A second is offered through the paywall; a lapsed subscriber keeps every goal | As listed above |
+
 ### Understand: see why (exists today, regrouped)
 
 | Feature | What it does | Status |
@@ -73,7 +92,7 @@ paywall.
 | **Rhythm** | Which weekdays cost most, and a calendar of the month shaded by spending | Live |
 | **People** | Who you spend with and how balances are spread | Live |
 | **Insights** | Plain-language findings (the old "Highlights" are folded in here) | Live |
-| **Net worth over time** | The line of what you have minus what you owe, month by month | Later |
+| **Net worth over time** | The line of what you have minus what you owe, month by month | Next |
 
 ### Find and share: get it out
 
@@ -231,7 +250,8 @@ backups still restore.
 | --- | --- | --- |
 | `budgets` | category (or none for overall), currency, monthly limit, rollover flag | Budgets (2.1) |
 | `recurring_rules` | template of a transaction, cadence, next due date, auto-add or confirm, end date | Repeating items |
-| `goals` | name, target amount, target date, linked account, icon and colour | Goals |
+| `goals` | name, target amount and date, currency, linked account or what was there at the start when counted by hand, the day it was reached, icon and colour | Goals (2.2.0) |
+| `goal_contributions` | goal, amount put in (negative when taken out), day | Goals counted by hand (2.2.0) |
 
 "Safe to spend", net worth over time and the monthly statement are computed
 from existing and the new tables; they store nothing.

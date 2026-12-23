@@ -30,24 +30,30 @@ export const withSeen = (seen: readonly string[], id: string): string[] => (seen
 export const withoutTips = (seen: readonly string[]): string[] => seen.filter((id) => !(TIP_IDS as readonly string[]).includes(id));
 
 /**
- * The release whose changes "What is new" describes: 2 was the new look (2.0), 3 is repeating
- * items and the spendable balance (2.1.0). Raise it when the note is rewritten for a later one.
+ * The release whose changes "What is new" describes: 2 was the new look (2.0), 3 repeating items
+ * and the spendable balance (2.1.0), 4 is savings goals (2.2.0). Raise it when the note is
+ * rewritten for a later one.
  */
-export const WHATS_NEW_RELEASE = 3;
+export const WHATS_NEW_RELEASE = 4;
 
 /** The new look's release: someone who saw its note knows the five tabs. */
 const NEW_LOOK_RELEASE = 2;
 
+/** Repeating items' release: someone who saw its note has only the latest left to hear about. */
+const REPEATING_RELEASE = 3;
+
 /**
  * Which note: `newLook` for someone arriving from before 2.0 (1.2.4 left no release behind), who
- * has never seen the new look and gets it with what 2.1 adds; `latest` for someone who has.
+ * has never seen the new look and gets it with what came since; `sinceNewLook` for someone on 2.0,
+ * who skipped 2.1 and gets both releases; `latest` for someone who only has this one to hear about.
  */
-export type WhatsNewNote = 'newLook' | 'latest';
+export type WhatsNewNote = 'newLook' | 'sinceNewLook' | 'latest';
 
 /** Each note's lines, in the order they are read. */
 export const WHATS_NEW_POINTS: Record<WhatsNewNote, readonly string[]> = {
-  newLook: ['tabs', 'settings', 'budgets', 'repeating', 'spendable', 'records'],
-  latest: ['repeating', 'upcoming', 'spendable'],
+  newLook: ['tabs', 'settings', 'budgets', 'goals', 'repeating', 'spendable', 'records'],
+  sinceNewLook: ['goals', 'repeating', 'upcoming', 'spendable'],
+  latest: ['goals', 'goalMoney'],
 };
 
 /**
@@ -56,8 +62,9 @@ export const WHATS_NEW_POINTS: Record<WhatsNewNote, readonly string[]> = {
  */
 export function whatsNewNote(seenRelease: string | null): WhatsNewNote | null {
   const seen = Number.parseInt(seenRelease ?? '', 10);
-  if (Number.isFinite(seen) && seen >= WHATS_NEW_RELEASE) return null;
-  return Number.isFinite(seen) && seen >= NEW_LOOK_RELEASE ? 'latest' : 'newLook';
+  if (!Number.isFinite(seen) || seen < NEW_LOOK_RELEASE) return 'newLook';
+  if (seen >= WHATS_NEW_RELEASE) return null;
+  return seen >= REPEATING_RELEASE ? 'latest' : 'sinceNewLook';
 }
 
 export const showsWhatsNew = (seenRelease: string | null): boolean => whatsNewNote(seenRelease) !== null;

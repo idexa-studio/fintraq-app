@@ -36,14 +36,19 @@ describe('showsWhatsNew', () => {
 });
 
 describe('whatsNewNote', () => {
-  it('tells someone who saw the new look only what 2.1 adds', () => {
-    expect(whatsNewNote('2')).toBe('latest');
+  it('tells someone who has heard of 2.1 only what 2.2 adds', () => {
+    expect(whatsNewNote('3')).toBe('latest');
   });
 
-  it('gives someone from before 2.0 the new look, with what 2.1 adds in it', () => {
+  it('tells someone still on 2.0 what 2.1 and 2.2 add', () => {
+    expect(whatsNewNote('2')).toBe('sinceNewLook');
+    expect(WHATS_NEW_POINTS.sinceNewLook).toEqual(expect.arrayContaining(['goals', 'repeating', 'spendable']));
+  });
+
+  it('gives someone from before 2.0 the new look, with what came since in it', () => {
     expect(whatsNewNote(null)).toBe('newLook');
     expect(whatsNewNote('1')).toBe('newLook');
-    expect(WHATS_NEW_POINTS.newLook).toEqual(expect.arrayContaining(['tabs', 'repeating', 'spendable', 'records']));
+    expect(WHATS_NEW_POINTS.newLook).toEqual(expect.arrayContaining(['tabs', 'goals', 'repeating', 'spendable', 'records']));
   });
 
   it('says nothing once this release is seen, or to a new install', () => {

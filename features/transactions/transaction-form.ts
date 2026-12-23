@@ -1,5 +1,6 @@
 import type { Account } from '@/data/repositories/accounts';
 import type { Category } from '@/data/repositories/categories';
+import { transferSources } from '@/shared/calc/transfers';
 import type { TransactionType } from '@/shared/types';
 
 /** The three kinds of entry, as the app's routes and analytics name them. */
@@ -26,6 +27,17 @@ export const defaultCategoryId = (offered: readonly Category[]): number | null =
 /** The account a new entry starts on: the one asked for, else the default, else the first. */
 export const defaultAccountId = (accounts: readonly Account[], preferredId?: number | null): number | null =>
   (accounts.find((a) => a.id === preferredId) ?? accounts.find((a) => a.isDefault) ?? accounts[0])?.id ?? null;
+
+/**
+ * The accounts a new entry starts on. Opened to move money into one account, it starts from one
+ * that can send there (the default if it can); with none that can, the destination is left to choose.
+ */
+export function startingAccounts(accounts: readonly Account[], asked: { from?: number; to?: number }): { from: number | null; to: number | null } {
+  const to = accounts.find((account) => account.id === asked.to);
+  const sources = to ? transferSources(to, accounts) : [];
+  if (!to || sources.length === 0) return { from: defaultAccountId(accounts, asked.from), to: null };
+  return { from: defaultAccountId(sources, asked.from), to: to.id };
+}
 
 export type FormState = {
   type: TransactionType;

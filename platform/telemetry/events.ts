@@ -38,6 +38,12 @@ export type AnalyticsEvents = {
   recurring_due: { action: 'added' | 'changed' | 'skipped' };
   /** An item paused, resumed or deleted from its page. */
   recurring_state: { state: 'paused' | 'resumed' | 'deleted' };
+  /** A goal added or changed: whether an account feeds it or it is counted by hand, and whether it has a date. No name or amount. */
+  goal_saved: { source: 'account' | 'hand'; dated: 'yes' | 'no'; mode: SaveMode };
+  /** Money put towards a goal counted by hand, or taken out of it. The amount is never sent. */
+  goal_money: { way: 'in' | 'out' };
+  /** A goal was met, and the user has been told. */
+  goal_reached: { source: 'account' | 'hand' };
   /** A settled global search. The query itself is never sent, only how many results it found. */
   search_performed: { results: ResultBucket };
   /** Paywall shown; `source` is the Pro feature the user tried, or `direct`. */
