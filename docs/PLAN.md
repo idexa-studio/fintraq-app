@@ -39,7 +39,7 @@ Marks: `[ ]` to do · `[x]` done · `[~]` in progress · `[!]` blocked (say on w
 | M | To reconsider after 2.4 | 4 | 0 |  |
 | N | Every screen size | 37 | 26 | In progress |
 | O | Release 2.1.0: spendable balance | 12 | 11 | In progress |
-| P | Release 2.1.0: build and Play Console | 7 | 2 | In progress |
+| P | Release 2.1.0: build and Play Console | 8 | 2 | In progress |
 | Q | Release 2.1.0: what customers reported | 6 | 6 | Complete |
 | R | Organic growth (alongside) | 9 | 2 | In progress |
 
@@ -756,6 +756,7 @@ the App Store (L).
 - [ ] P1.03 Play's "deprecated edge-to-edge APIs": the calls are in React Native's `StatusBarModule` and in `react-native-screens`, not in Fintraq. Take the Expo SDK 57 patch updates (`npx expo install --check`; 57.0.30 was out on 2026-10-21) and recheck in Play Console after 2.1.0. No patching of the libraries
   - Patch updates taken 2026-10-21: expo 57.0.30 and ten of its packages (router, notifications, splash screen, updates and others); `expo install --check` says up to date, all checks pass. Not yet run on a phone: the dev builds on the Samsung and the Honor carry the old native code, so they want rebuilding before they show these, and Metro restarting. The Play Console recheck waits for 2.1.0
 - [ ] P1.04 Play's "bitmap downsampling": Fintraq draws no bitmaps (icons and art are vector), so nothing in the app to change; recheck in Play Console after 2.1.0
+- [~] P1.05 The production build made by GitHub when a version tag is pushed (`.github/workflows/production-build.yml`), signed with the key kept on Expo; uploading to Play stays by hand. Asked for by the owner, 2026-12-23. Open until its first run gives an `.aab` that Play accepts
 - [x] P2.01 Version 2.1.0 in `app.json` and `package.json`; release notes in `update-note.txt` (15 locales, 500 characters)
   - 2026-10-21: version 2.1.0 (the build number comes from EAS); notes for repeating items, Upcoming, the spendable balance and small phones in the 15 store languages, the longest 488 characters. Korean and Russian are store languages only and were translated for the notes
 - [ ] P2.02 Owner: upload, staged rollout, go or no-go at each step
