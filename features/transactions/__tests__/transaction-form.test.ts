@@ -62,6 +62,8 @@ describe('transaction form rules', () => {
   it('caps a loan repayment at what was outstanding', () => {
     expect(blockerOf(state({ amount: 120 }), 100)).toBe('repaymentTooHigh');
     expect(blockerOf(state({ amount: 100 }), 100)).toBeNull();
+    // 0.7 + 0.1 is 0.7999… to a computer.
+    expect(blockerOf(state({ amount: 0.8 }), 0.7 + 0.1)).toBeNull();
   });
 
   it('builds the record, keeping a blank note blank', () => {

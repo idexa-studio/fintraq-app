@@ -33,7 +33,7 @@ Marks: `[ ]` to do · `[x]` done · `[~]` in progress · `[!]` blocked (say on w
 | G | Release 1: the redesign | 48 | 16 | In progress |
 | H | Version 2.1: budgets | 45 | 36 | In progress |
 | I | Release 2.1.0: repeating items | 34 | 26 | In progress |
-| J | Version 2.3: goals and the net worth trend | 23 | 3 | In progress |
+| J | Version 2.3: goals and the net worth trend | 37 | 11 | In progress |
 | K | Version 2.4: safe to spend and the monthly statement | 18 | 0 |  |
 | L | iPhone on the App Store | 8 | 0 |  |
 | M | To reconsider after 2.4 | 4 | 0 |  |
@@ -1033,6 +1033,26 @@ each month, and a Pro user sees what they are worth month by month.
 - [~] J3.08 "What is new" for 2.2.0: goals for someone coming from 2.1; goals with what 2.1 added for someone still on 2.0; the new look with both for someone from 1.2.4 (`whatsNewNote`, tested). In the 12 languages. Open: seen on a phone
 - [x] J3.09 Version 2.2.0 in `app.json` and `package.json`, and the lock file mended
   - `npm ci` refused `package-lock.json` (two optional `typescript@5.9.3` entries were missing), which is what a cloud build runs; the two entries are added and nothing else in it changed
+
+### J4. Bugs found by reading the whole app before 2.2.0 ships (2026-12-23)
+
+Each fix has a test that failed before it, except the order of listening in J4.01 and the count in
+J4.11. The first four can cost a user money or records, so 2.2.0 waits for them.
+
+- [~] J4.01 A Pro purchase paid while the app was closed, or cut off before it was finished, was never acknowledged, and Google Play refunds those after three days. It is finished on every sync with the store (`syncOwnedPurchases`); a store connection that fails is tried again, and purchases are listened for before it. Open: seen with a real Play purchase
+- [~] J4.02 Changing a transaction or a repeating item could put it on the default account and the first category when it was already in memory (opened a second time, or changed from its page). The form checks its choices only after it has read what is being changed. Device
+- [~] J4.03 Drive: after a session that ended by itself, connecting another Google account let automatic backup write over the backup already there. Connecting starts with nothing remembered of the last account. Open: seen with two accounts
+- [~] J4.04 A loan's payment could be moved to an account in another currency, counting 100 dollars as 100 rupees. The form offers only the loan's currency and the repository refuses the rest; moving the money lent takes the loan's account with it. Device
+- [x] J4.05 An ended repeating item given a later end made every missed time at once; it carries on from after today
+- [x] J4.06 Resuming an item whose first day is still ahead moved it back to that day, already made
+- [x] J4.07 Changing a repayment to exactly what is owed could be refused over a rounding crumb
+- [x] J4.08 A category taken off a kind was swapped for another when an old entry that has it was opened for changing
+- [x] J4.09 Lists could repeat or miss transactions of the same moment or amount between pages
+- [x] J4.10 Search read "%" and "_" as "anything", so "50%" found everything with 50 in it
+- [x] J4.11 Export: "7 days" held eight, and the others one too many; the count did not follow a transaction added since
+- [x] J4.12 The amount field kept a pasted "+", "−", "×" or "÷" it cannot work out
+- [ ] J4.13 A loan's payments with no note are saved as English words ("Loan given") in every language. Blank and named by the screen instead, with old ones cleared
+- [ ] J4.14 Deleting a loan leaves its payments, which then count as ordinary spending and income in Home, Insights and budgets. Owner: whether they should
 
 ---
 

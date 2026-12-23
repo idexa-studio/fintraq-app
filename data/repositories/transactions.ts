@@ -1,7 +1,7 @@
 import { SQL, and, asc, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { db } from '@/data/db/client';
-import { PAYMENT_LOCAL_DAY } from '@/data/db/sql';
+import { PAYMENT_LOCAL_DAY, containsText } from '@/data/db/sql';
 import { accounts, categories, payments, persons, loans } from '@/data/db/schema';
 import type { TransactionType } from '@/shared/types';
 import { LoggerService } from '@/shared/logging/logger';
@@ -128,9 +128,6 @@ export const TRANSACTION_LIST_SELECT = {
   updatedAt: payments.updatedAt,
 } as const;
 
-/** LIKE pattern for a literal substring: escapes the wildcards so "50%" matches "50%". */
-const containsPattern = (text: string): string => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-
 const buildWhere = (filters: TransactionFilters): SQL | undefined => {
   const conditions: SQL[] = [];
   if (filters.types?.length) conditions.push(inArray(payments.type, filters.types));
@@ -142,12 +139,11 @@ const buildWhere = (filters: TransactionFilters): SQL | undefined => {
   if (filters.personIds?.length) conditions.push(inArray(payments.personId, filters.personIds));
   const search = filters.search?.trim();
   if (search) {
-    const pattern = containsPattern(search);
     // Subqueries rather than joins, so the same condition works for list, count and totals.
     conditions.push(sql`(
-      ${payments.note} LIKE ${pattern} ESCAPE '\\'
-      OR ${payments.categoryId} IN (SELECT id FROM categories WHERE name LIKE ${pattern} ESCAPE '\\')
-      OR ${payments.accountId} IN (SELECT id FROM accounts WHERE name LIKE ${pattern} ESCAPE '\\')
+      ${containsText(search, payments.note)}
+      OR ${payments.categoryId} IN (SELECT ${categories.id} FROM ${categories} WHERE ${containsText(search, categories.name)})
+      OR ${payments.accountId} IN (SELECT ${accounts.id} FROM ${accounts} WHERE ${containsText(search, accounts.name)})
     )`);
   }
   if (filters.startDate) conditions.push(sql`${PAYMENT_LOCAL_DAY} >= ${filters.startDate}`);
@@ -168,12 +164,8 @@ export const getTransactionsPaged = async (
     const where = buildWhere(filters);
 
     // Build ORDER BY from filters — keeps heavy sorting in SQLite, not JS thread
-    const orderBy = (() => {
-      if (filters.sortBy === 'amount') {
-        return filters.sortOrder === 'asc' ? asc(payments.amount) : desc(payments.amount);
-      }
-      return filters.sortOrder === 'asc' ? asc(payments.datetime) : desc(payments.datetime);
-    })();
+    const direction = filters.sortOrder === 'asc' ? asc : desc;
+    const sortedBy = filters.sortBy === 'amount' ? payments.amount : payments.datetime;
 
     const rows = await db
       .select(TRANSACTION_LIST_SELECT)
@@ -182,7 +174,8 @@ export const getTransactionsPaged = async (
       .innerJoin(categories, eq(payments.categoryId, categories.id))
       .leftJoin(toAccounts, eq(payments.toAccountId, toAccounts.id))
       .where(where)
-      .orderBy(orderBy)
+      // The id settles equal ones, so none is repeated on the next page or missed between two.
+      .orderBy(direction(sortedBy), direction(payments.id))
       .limit(PAGE_SIZE)
       .offset(page * PAGE_SIZE);
     if (__DEV__) LoggerService.info('TRANSACTIONS', `Returned ${rows.length} rows for page ${page}`);
@@ -230,7 +223,7 @@ export const getTransactions = async (
     .innerJoin(categories, eq(payments.categoryId, categories.id))
     .leftJoin(toAccounts, eq(payments.toAccountId, toAccounts.id))
     .where(where)
-    .orderBy(desc(payments.datetime))
+    .orderBy(desc(payments.datetime), desc(payments.id))
     .limit(limit);
 
   return result;
@@ -309,6 +302,14 @@ const assertTransferAccounts = (tx: DbTx, entry: LedgerEntry): void => {
   if (from.currency !== to.currency) throw new LedgerError('Transfer accounts must share a currency');
 };
 
+/** A loan is counted in its own currency, so every payment of it must move through an account in that currency. */
+const assertLoanAccount = (tx: DbTx, loanId: number | null | undefined, accountId: number): void => {
+  if (loanId == null) return;
+  const loan = tx.select({ currency: loans.currency }).from(loans).where(eq(loans.id, loanId)).get();
+  const account = tx.select({ currency: accounts.currency }).from(accounts).where(eq(accounts.id, accountId)).get();
+  if (loan && account && loan.currency !== account.currency) throw new LedgerError('A loan payment must be in the currency of the loan');
+};
+
 /** What has been paid back on a loan so far. */
 const loanRepaidIn = (tx: DbTx, loanId: number, loanType: 'lend' | 'borrow'): number => {
   const row = tx
@@ -351,6 +352,7 @@ export const recordPaymentIn = (tx: DbTx, data: InsertPayment): Payment => {
   const entry: LedgerEntry = { type: data.type, amount: data.amount, accountId: data.accountId, toAccountId: data.toAccountId ?? null };
   validateEntry(entry);
   assertTransferAccounts(tx, entry);
+  assertLoanAccount(tx, data.loanId, data.accountId);
   const settledByHand = isLoanSettledByHandIn(tx, data.loanId);
   const payment = tx.insert(payments).values(data).returning().get();
   applyDeltas(tx, accountDeltas(payment, 1));
@@ -401,16 +403,18 @@ export const updateTransaction = async (id: number, data: UpdatePayment): Promis
       const oldLoanSettledByHand = isLoanSettledByHandIn(tx, old.loanId);
       // An omitted `loanId` leaves the link as it was.
       const nextLoanId = data.loanId === undefined ? old.loanId : data.loanId;
+      // Only a move is checked: a payment already in another currency's account (older versions allowed it) can still be corrected.
+      if (data.accountId !== old.accountId) assertLoanAccount(tx, nextLoanId, data.accountId);
       const newLoanSettledByHand = nextLoanId === old.loanId ? oldLoanSettledByHand : isLoanSettledByHandIn(tx, nextLoanId);
       applyDeltas(tx, accountDeltas(old, -1));
       const row = tx.update(payments).set(data).where(eq(payments.id, id)).returning().get();
       if (!row) throw new LedgerError('Transaction not found');
       applyDeltas(tx, accountDeltas(row, 1));
       if (row.loanId != null) {
-        // The loan's own principal payment carries its principal: keep the two equal.
-        const loan = tx.select({ type: loans.type, principal: loans.principal }).from(loans).where(eq(loans.id, row.loanId)).get();
-        if (loan && isLoanPrincipal(row.type, loan.type) && loan.principal !== row.amount) {
-          tx.update(loans).set({ principal: row.amount, updatedAt: new Date().toISOString() }).where(eq(loans.id, row.loanId)).run();
+        // The loan's own principal payment carries its principal and its account: keep them equal.
+        const loan = tx.select({ type: loans.type, principal: loans.principal, accountId: loans.accountId }).from(loans).where(eq(loans.id, row.loanId)).get();
+        if (loan && isLoanPrincipal(row.type, loan.type) && (loan.principal !== row.amount || loan.accountId !== row.accountId)) {
+          tx.update(loans).set({ principal: row.amount, accountId: row.accountId, updatedAt: new Date().toISOString() }).where(eq(loans.id, row.loanId)).run();
         }
         syncLoanStatusIn(tx, row.loanId, newLoanSettledByHand);
       }

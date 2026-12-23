@@ -49,7 +49,7 @@ describe('text typed or pasted into an amount', () => {
     ['.50Weekly shop', '.50'],
     ['$1,234.56', '1,234.56'],
     ['12 dollars', '12'],
-    ['12+3×2', '12+3×2'],
+    ['12+3×2', '1232'],
     ['abc', ''],
     ['', ''],
   ])('%s is kept as %s', (typed, kept) => {

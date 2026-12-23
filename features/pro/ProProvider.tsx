@@ -3,7 +3,7 @@ import type { PlanPrice, ProPlan } from '@/features/pro/pro-plans';
 import { IS_PREMIUM_OVERRIDE_ALLOWED } from '@/platform/purchases/dev-override';
 import { NO_ENTITLEMENT, canBuy, entitlementFrom, isPro as isProAt, parseSaved, reconcile, strongerOf, toSaved } from '@/platform/purchases/entitlement';
 import type { Entitlement } from '@/platform/purchases/entitlement';
-import { connectStore, fetchOwnedPurchases, fetchStorePlans, requestStorePlan, watchPurchases } from '@/platform/purchases/store';
+import { connectStore, fetchStorePlans, requestStorePlan, syncOwnedPurchases, watchPurchases } from '@/platform/purchases/store';
 import type { StorePlan } from '@/platform/purchases/store';
 import { Analytics } from '@/platform/telemetry';
 import { StorageKeys } from '@/shared/contracts/storage-keys';
@@ -82,10 +82,12 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
   const sync = useCallback(async () => {
     setNow(Date.now());
     try {
-      const at = Date.now();
-      const { entitlement: next, lost } = reconcile(held.current, entitlementFrom(await fetchOwnedPurchases(), at), at);
-      if (JSON.stringify(next) !== JSON.stringify(held.current)) await save(next);
-      if (lost) setEnded(true);
+      await syncOwnedPurchases(async (owned) => {
+        const at = Date.now();
+        const { entitlement: next, lost } = reconcile(held.current, entitlementFrom(owned, at), at);
+        if (JSON.stringify(next) !== JSON.stringify(held.current)) await save(next);
+        if (lost) setEnded(true);
+      });
     } catch (e) {
       LoggerService.info('PRO', 'The store could not be asked; keeping what is saved', e);
     }
@@ -110,10 +112,8 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
       if (IS_PREMIUM_OVERRIDE_ALLOWED && (savedOverride[1] === 'FORCED_ON' || savedOverride[1] === 'FORCED_OFF')) setOverride(savedOverride[1]);
       setReady(true);
 
-      if (!(await connectStore()) || gone) {
-        setPriceState('unavailable');
-        return;
-      }
+      // Listening starts before the store is connected: what it reports on connecting must be heard,
+      // and a connection that only succeeds later (prices tried again) still has someone listening.
       stopWatching = watchPurchases({
         onPaid: async (purchase) => {
           const at = Date.now();
@@ -124,6 +124,10 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
         onCancelled: () => settle('cancelled'),
         onFailed: () => settle('failed'),
       });
+      if (!(await connectStore()) || gone) {
+        setPriceState('unavailable');
+        return;
+      }
       await Promise.all([loadPrices(), sync()]);
     })();
 
@@ -152,10 +156,14 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
 
   const restore = useCallback(async (): Promise<RestoreOutcome> => {
     try {
-      const at = Date.now();
-      const found = entitlementFrom(await fetchOwnedPurchases(), at);
-      const outcome: RestoreOutcome = isProAt(found, at) ? 'restored' : 'none';
-      if (outcome === 'restored') await save(found);
+      let outcome: RestoreOutcome = 'none';
+      await syncOwnedPurchases(async (owned) => {
+        const at = Date.now();
+        const found = entitlementFrom(owned, at);
+        if (!isProAt(found, at)) return;
+        outcome = 'restored';
+        await save(found);
+      });
       Analytics.track('purchase_restore', { outcome });
       return outcome;
     } catch {

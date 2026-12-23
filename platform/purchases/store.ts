@@ -135,11 +135,28 @@ export function toStorePurchase(purchase: RawPurchase): StorePurchase {
   };
 }
 
-/** Everything this store account owns of ours, pending purchases included (the rules skip them). */
-export async function fetchOwnedPurchases(): Promise<StorePurchase[]> {
-  const owned = await IAPService.run(() => IAP.getAvailablePurchases());
-  return ((owned ?? []) as unknown as RawPurchase[]).map(toStorePurchase);
+/**
+ * Reads everything this store account owns of ours, pending purchases included (the rules skip
+ * them), and finishes what was paid for but never finished, once `record` has saved it. Google Play
+ * refunds a purchase left unfinished for three days, and `watchPurchases` never hears of one that
+ * was paid while the app was closed, or that was cut off before it could be finished.
+ */
+export async function syncOwnedPurchases(record: (owned: StorePurchase[]) => Promise<void>): Promise<void> {
+  const owned = (await IAPService.run(() => IAP.getAvailablePurchases())) ?? [];
+  await record((owned as unknown as RawPurchase[]).map(toStorePurchase));
+  for (const purchase of owned.filter(isLeftUnfinished)) {
+    try {
+      await IAP.finishTransaction({ purchase, isConsumable: false });
+    } catch (e) {
+      // It stays unfinished, so the next sync finds it again.
+      LoggerService.error('STORE', 'A paid purchase could not be finished', e);
+    }
+  }
 }
+
+/** Paid for on Google Play but not acknowledged. The App Store reports its own unfinished purchases to the listener again. */
+const isLeftUnfinished = (purchase: IAP.Purchase): boolean =>
+  planOfProduct(purchase.productId) !== null && isSettledPurchase(purchase) && 'isAcknowledgedAndroid' in purchase && purchase.isAcknowledgedAndroid === false;
 
 export type PurchaseEvents = {
   /** Paid for. Called before the purchase is finished with the store. */

@@ -138,8 +138,12 @@ export function dueOccurrences(rule: RuleTiming & RuleTargets, today: string): s
   return isRunning(rule) ? pendingThrough(rule, today) : [];
 }
 
-/** On resume, an item carries on from its next day after today; what fell while paused is let go. */
-export const resumedNextDue = (rule: Pick<RuleTiming, 'anchorDate' | 'cadence'>, today: string): string => nextAfter(rule.anchorDate, rule.cadence, today);
+/**
+ * On resume, an item carries on from its next day after today; what fell while paused is let go.
+ * One not due yet stays where it is: its first day may itself be ahead, and is already made.
+ */
+export const resumedNextDue = (rule: Pick<RuleTiming, 'anchorDate' | 'cadence' | 'nextDue'>, today: string): string =>
+  rule.nextDue > today ? rule.nextDue : nextAfter(rule.anchorDate, rule.cadence, today);
 
 /** One day an item will fall on. */
 export type Upcoming = { day: string; ruleId: number };

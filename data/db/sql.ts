@@ -1,5 +1,7 @@
-import { isNull, sql } from 'drizzle-orm';
+import { isNull, or, sql } from 'drizzle-orm';
 import { payments } from '@/data/db/schema';
+import type { SQL } from 'drizzle-orm';
+import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
 
 /**
  * Timestamps are stored as UTC ISO strings (`toISOString()`), and SQLite's date() of those is the
@@ -27,3 +29,9 @@ export const PAYMENT_LOCAL_WEEKDAY = sql<number>`CAST(strftime('%w', ${payments.
  * "in", "out" or "spent" (Insights, Home's month, budgets) leaves it out, so they all agree.
  */
 export const NOT_LOAN_MONEY = isNull(payments.loanId);
+
+/** Whether any of the columns holds the text as typed, in any letter case: "50%" finds "50%", not everything with 50 in it. */
+export function containsText(text: string, ...columns: SQLiteColumn[]): SQL {
+  const pattern = `%${text.replace(/[\\%_]/g, (wildcard) => `\\${wildcard}`)}%`;
+  return or(...columns.map((column) => sql`${column} LIKE ${pattern} ESCAPE '\\'`))!;
+}

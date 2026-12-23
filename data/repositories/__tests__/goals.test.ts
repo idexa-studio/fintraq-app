@@ -2,50 +2,23 @@
  * The goals repository run for real: the app's own migrations and queries on SQLite (Node's own),
  * through a stand-in for the phone's driver.
  */
-import { readFileSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { migrate, sqlite } from '@/data/db/testing/memory-database';
 import {
   GoalAccountTakenError, contributeToGoal, createGoal, deleteGoal, getGoalMonths, getGoals, markGoalReached, updateGoal,
 } from '@/data/repositories/goals';
 import type { NewGoal } from '@/data/repositories/goals';
 
-const mockSqlite = (() => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
-  return new DatabaseSync(':memory:');
-})();
-
 // Only its live-query hook needs the phone's module.
 jest.mock('expo-sqlite', () => ({}));
-jest.mock('@/data/db/client', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { drizzle } = require('drizzle-orm/expo-sqlite');
-  const prepareSync = (text: string) => ({
-    executeSync: (values: (string | number | null)[]) => {
-      const statement = mockSqlite.prepare(text);
-      if (statement.columns().length > 0) return { getAllSync: () => statement.all(...values), getFirstSync: () => statement.get(...values) ?? null };
-      const { changes, lastInsertRowid } = statement.run(...values);
-      return { changes, lastInsertRowId: Number(lastInsertRowid) };
-    },
-    executeForRawResultSync: (values: (string | number | null)[]) => {
-      const statement = mockSqlite.prepare(text);
-      statement.setReturnArrays(true);
-      return { getAllSync: () => statement.all(...values) };
-    },
-  });
-  return { db: drizzle({ prepareSync }) };
-});
+jest.mock('@/data/db/client', () => jest.requireActual('@/data/db/testing/memory-database'));
 
-const DRIZZLE = join(__dirname, '..', '..', '..', 'drizzle');
 const goal = (over: Partial<NewGoal> = {}): NewGoal => ({
   name: 'Holiday', icon: 'airplane', color: 1, currency: 'USD', targetAmount: 3000, targetDate: null, source: 'hand', accountId: null, openingAmount: 0, ...over,
 });
 
 beforeAll(() => {
-  mockSqlite.exec('PRAGMA foreign_keys = ON;');
-  readdirSync(DRIZZLE).filter((name) => /^\d{4}_.*\.sql$/.test(name)).sort()
-    .forEach((name) => readFileSync(join(DRIZZLE, name), 'utf8').split('--> statement-breakpoint').forEach((statement) => { if (statement.trim()) mockSqlite.exec(statement); }));
-  mockSqlite.exec(`
+  migrate();
+  sqlite.exec(`
     INSERT INTO accounts (id, name, holderName, accountNumber, color, currency, balance) VALUES (1, 'Everyday', 'A', '', 1, 'INR', 500), (2, 'Savings', 'A', '', 2, 'INR', 1130.3);
     INSERT INTO categories (id, name, type, color) VALUES (1, 'Other', 'DR', 3);
     INSERT INTO payments (account_id, category_id, to_account_id, amount, type, datetime, note) VALUES
@@ -58,7 +31,7 @@ beforeAll(() => {
   `);
 });
 
-afterEach(() => mockSqlite.exec('DELETE FROM goals;'));
+afterEach(() => sqlite.exec('DELETE FROM goals;'));
 
 describe('a goal fed by an account', () => {
   it('reads the account’s balance and what moved it each month, both sides of a transfer included', async () => {
@@ -105,7 +78,7 @@ describe('a goal counted by hand', () => {
     const made = await createGoal(goal());
     await contributeToGoal(made.id, 5, '2026-12-05');
     await deleteGoal(made.id);
-    expect(mockSqlite.prepare('SELECT COUNT(*) AS n FROM goal_contributions').get()).toEqual({ n: 0 });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM goal_contributions').get()).toEqual({ n: 0 });
   });
 });
 

@@ -24,15 +24,16 @@ export type ExportDraft = {
   includeLoans: boolean;
 };
 
-export const newExportDraft = (now: Date = new Date()): ExportDraft => ({ period: 30, from: daysBefore(now, 30), to: now, kind: 'all', accountId: null, includeLoans: false });
+export const newExportDraft = (now: Date = new Date()): ExportDraft => ({ period: 30, from: firstDayOf(30, now), to: now, kind: 'all', accountId: null, includeLoans: false });
 
-function daysBefore(day: Date, days: number): Date {
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate() - days);
+/** The first day of the last `days` days, today being one of them. */
+function firstDayOf(days: number, now: Date): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1));
 }
 
 /** The whole of the first day to the whole of the last, whichever order the two days were given in. */
 export function rangeOf(draft: Pick<ExportDraft, 'period' | 'from' | 'to'>, now: Date = new Date()): ExportDateRange {
-  const [first, last] = draft.period === 'custom' ? (draft.from <= draft.to ? [draft.from, draft.to] : [draft.to, draft.from]) : [daysBefore(now, draft.period), now];
+  const [first, last] = draft.period === 'custom' ? (draft.from <= draft.to ? [draft.from, draft.to] : [draft.to, draft.from]) : [firstDayOf(draft.period, now), now];
   return {
     startDate: new Date(first.getFullYear(), first.getMonth(), first.getDate(), 0, 0, 0, 0),
     endDate: new Date(last.getFullYear(), last.getMonth(), last.getDate(), 23, 59, 59, 999),
