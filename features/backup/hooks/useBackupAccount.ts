@@ -40,6 +40,10 @@ export function useConnectBackupAccount() {
     retry: false,
     mutationFn: async (): Promise<GoogleUserAccount | null> => {
       if (!(await BackupPreferences.isProEntitled())) throw new CloudBackupProRequiredError();
+      // A session can also end without a disconnect (a revoked grant). What is remembered of its
+      // backup must not vouch for the next account's, so connecting always starts from nothing;
+      // the same account is still recognised by its file (`isOwnBackup`).
+      await BackupPreferences.clearBackupCache();
       return GoogleDriveService.signIn();
     },
     onSuccess: (account) => {

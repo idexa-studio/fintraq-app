@@ -21,6 +21,7 @@ features/<name>/        One product area (home, activity, transactions, accounts
   index.ts              What other features may use. Nothing else is importable from outside
 data/                   What is stored and how it is read and written
   db/                   Drizzle client and schema (carried forward unchanged)
+  db/testing/           An in-memory database with the real migrations, for repository tests
   repositories/         One module per entity: every query and write, as plain async functions
   backup/               The backup snapshot format and its version history
 platform/               The phone and outside services: store purchases, Google Drive,

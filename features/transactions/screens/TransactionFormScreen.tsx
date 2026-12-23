@@ -234,7 +234,7 @@ export function TransactionFormScreen(options: TransactionFormOptions) {
         </ListGroup>
       </FormBlock>
 
-      <AccountPicker title={t('pick.account')} visible={picker === 'account'} onClose={() => setPicker(null)} accounts={form.accounts} selectedId={form.account?.id ?? null} onSelect={form.setAccountId} />
+      <AccountPicker title={t('pick.account')} visible={picker === 'account'} onClose={() => setPicker(null)} accounts={form.offeredAccounts} selectedId={form.account?.id ?? null} onSelect={form.setAccountId} />
       <AccountPicker title={t('pick.toAccount')} visible={picker === 'toAccount'} onClose={() => setPicker(null)} accounts={form.destinations} selectedId={form.toAccount?.id ?? null} onSelect={form.setToAccountId} />
       <CategoryPicker kind={form.type} visible={picker === 'category'} onClose={() => setPicker(null)} categories={form.offeredCategories} selectedId={form.category?.id ?? null} onSelect={form.setCategoryId} />
       <PersonPicker visible={picker === 'person'} onClose={() => setPicker(null)} people={form.people} selectedId={form.person?.id ?? null} onSelect={form.setPersonId} />

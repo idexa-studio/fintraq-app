@@ -1,4 +1,5 @@
 import { CsvExportService } from '@/data/export/csv-export';
+import { QUERY_KEYS } from '@/data/query-keys';
 import { Button, Calendar, Card, Chip, Header, IconCircle, ListGroup, ListRow, Notice, OptionList, Screen, Section, Sheet, Switch, Text, TextField, useStyles, useToast } from '@/design';
 import type { Theme } from '@/design';
 import { accountTypeIcon, useAccounts } from '@/features/accounts';
@@ -55,7 +56,7 @@ function Export() {
   const filters = useMemo(() => previewFiltersOf(draft, opened), [draft, opened]);
   const range = rangeOf(draft, opened);
 
-  const { data: count } = useQuery({ queryKey: ['export', 'count', filters], queryFn: () => CsvExportService.getTransactionCount(options) });
+  const { data: count } = useQuery({ queryKey: [...QUERY_KEYS.transactions.lists(), 'exportCount', filters], queryFn: () => CsvExportService.getTransactionCount(options) });
   const { data: rows } = useTransactions(PREVIEW_ROWS, filters);
   const blocker = exportBlockerOf(count, draft.includeLoans);
 

@@ -7,9 +7,9 @@ describe('export rules', () => {
     expect(newExportDraft(NOW)).toMatchObject({ period: 30, kind: 'all', accountId: null, includeLoans: false });
   });
 
-  it('covers whole days, counted back from today', () => {
+  it('covers whole days, today being the last of them', () => {
     const { startDate, endDate } = rangeOf({ period: 7, from: NOW, to: NOW }, NOW);
-    expect(startDate).toEqual(new Date(2026, 9, 1, 0, 0, 0, 0));
+    expect(startDate).toEqual(new Date(2026, 9, 2, 0, 0, 0, 0));
     expect(endDate).toEqual(new Date(2026, 9, 8, 23, 59, 59, 999));
   });
 
@@ -30,7 +30,7 @@ describe('export rules', () => {
   });
 
   it('previews with the same choices', () => {
-    expect(previewFiltersOf({ ...newExportDraft(NOW), period: 7, kind: 'expense', accountId: 2 }, NOW)).toEqual({ startDate: '2026-10-01', endDate: '2026-10-08', accountIds: [2], types: ['DR'] });
+    expect(previewFiltersOf({ ...newExportDraft(NOW), period: 7, kind: 'expense', accountId: 2 }, NOW)).toEqual({ startDate: '2026-10-02', endDate: '2026-10-08', accountIds: [2], types: ['DR'] });
   });
 
   it('waits for the count, and refuses an empty file unless loans go in', () => {

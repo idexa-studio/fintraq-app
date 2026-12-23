@@ -1,7 +1,8 @@
-import { desc, eq, like, or } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { db } from '@/data/db/client';
 import { accounts, categories, payments, persons } from '@/data/db/schema';
+import { containsText } from '@/data/db/sql';
 import type { Account } from '@/data/repositories/accounts';
 import type { Category } from '@/data/repositories/categories';
 import type { Person } from '@/data/repositories/people';
@@ -21,7 +22,6 @@ export interface GlobalSearchResults {
 export const SEARCH_TRANSACTION_LIMIT = 50;
 
 const searchTransactions = async (query: string, limit = SEARCH_TRANSACTION_LIMIT): Promise<TransactionListItem[]> => {
-  const q = `%${query}%`;
   const result = await db
     .select(TRANSACTION_LIST_SELECT)
     .from(payments)
@@ -29,41 +29,26 @@ const searchTransactions = async (query: string, limit = SEARCH_TRANSACTION_LIMI
     .innerJoin(categories, eq(payments.categoryId, categories.id))
     .leftJoin(toAccounts, eq(payments.toAccountId, toAccounts.id))
     .leftJoin(persons, eq(payments.personId, persons.id))
-    .where(
-      or(
-        like(payments.note, q),
-        like(accounts.name, q),
-        like(categories.name, q),
-        like(persons.name, q),
-      ),
-    )
-    .orderBy(desc(payments.datetime))
+    .where(containsText(query, payments.note, accounts.name, categories.name, persons.name))
+    .orderBy(desc(payments.datetime), desc(payments.id))
     .limit(limit);
 
   return result as TransactionListItem[];
 };
 
 const searchAccounts = async (query: string): Promise<Account[]> => {
-  const q = `%${query}%`;
-  return db.select().from(accounts).where(like(accounts.name, q));
+  return db.select().from(accounts).where(containsText(query, accounts.name));
 };
 
 const searchCategories = async (query: string): Promise<Category[]> => {
-  const q = `%${query}%`;
-  return db.select().from(categories).where(like(categories.name, q));
+  return db.select().from(categories).where(containsText(query, categories.name));
 };
 
 const searchPersons = async (query: string): Promise<Person[]> => {
-  const q = `%${query}%`;
   return db
     .select()
     .from(persons)
-    .where(or(
-      like(persons.name, q),
-      like(persons.email, q),
-      like(persons.company, q),
-      like(persons.designation, q),
-    )) as Promise<Person[]>;
+    .where(containsText(query, persons.name, persons.email, persons.company, persons.designation)) as Promise<Person[]>;
 };
 
 export const globalSearch = async (query: string): Promise<GlobalSearchResults> => {

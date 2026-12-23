@@ -71,6 +71,11 @@ describe('catching up', () => {
     expect(dueOccurrences(rule({ paused: true }), '2026-12-31')).toEqual([]);
     expect(resumedNextDue(rule(), '2026-06-15')).toBe('2026-06-30');
   });
+
+  it('is not moved by a resume while its next day is still ahead, even when its first day is too', () => {
+    const ahead = rule({ anchorDate: '2027-01-10', nextDue: '2027-02-10' });
+    expect(resumedNextDue(ahead, '2026-12-23')).toBe('2027-02-10');
+  });
 });
 
 describe('an item that cannot run', () => {

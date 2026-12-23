@@ -3,7 +3,7 @@ import type { Category } from '@/data/repositories/categories';
 import { repaymentType } from '@/data/repositories/ledger';
 import { useAccounts } from '@/features/accounts';
 import { useCategories } from '@/features/categories';
-import { useLoanWithStats } from '@/features/loans';
+import { repaymentAccounts, useLoanWithStats } from '@/features/loans';
 import { usePersons } from '@/features/people';
 import { NO_REPEAT, changedRuleOf, momentOf, newRuleOf, repeatOf, useCreateRepeating, useDeleteRecurring, useRecurringRule, useUpdateRecurring } from '@/features/recurring';
 import type { RepeatDraft, RulePayment } from '@/features/recurring';
@@ -132,8 +132,13 @@ export function useTransactionForm({ transactionId, initialKind = 'expense', ini
     void forgetDraft();
   };
 
-  // Editing: start from the saved transaction, once it has loaded.
+  // What is being changed is read into the form below. In that same pass the fields still hold what
+  // they held before, so the checks after it wait for the next one rather than "correct" old values.
   const [readFrom, setReadFrom] = useState<typeof existing>(null);
+  const [readRule, setReadRule] = useState<typeof rule>(null);
+  const reading = (existing !== null && readFrom !== existing) || (rule !== null && readRule !== rule);
+
+  // Editing: start from the saved transaction, once it has loaded.
   if (existing && readFrom !== existing) {
     setReadFrom(existing);
     setTypeState(existing.type);
@@ -147,7 +152,6 @@ export function useTransactionForm({ transactionId, initialKind = 'expense', ini
   }
 
   // Changing an item: start from what it makes, dated its next day at its time.
-  const [readRule, setReadRule] = useState<typeof rule>(null);
   if (rule && readRule !== rule) {
     setReadRule(rule);
     setTypeState(rule.type);
@@ -162,18 +166,23 @@ export function useTransactionForm({ transactionId, initialKind = 'expense', ini
   }
 
   // Keep the account valid: start on the preferred one, and recover if the chosen one disappears.
-  if (accounts.length === 0) {
+  // Not before the accounts are read, or a saved entry's own would be taken for one that is gone.
+  const canCheckAccount = accountsQuery.isSuccess && !reading;
+  if (canCheckAccount && accounts.length === 0) {
     if (accountId !== null) setAccountId(null);
-  } else if (accountId === null || !accounts.some((a) => a.id === accountId)) {
+  } else if (canCheckAccount && (accountId === null || !accounts.some((a) => a.id === accountId))) {
     const start = startingAccounts(accounts, { from: initialAccountId, to: type === 'TR' ? initialToAccountId : undefined });
     setAccountId(start.from);
     if (start.to !== null) setToAccountId(start.to);
   }
 
-  const offeredCategories = useMemo(() => categoriesFor(categories, type), [categories, type]);
+  const saved = existing ?? rule;
+  const keptCategoryId = saved && saved.type === type ? saved.categoryId : null;
+  const offeredCategories = useMemo(() => categoriesFor(categories, type, keptCategoryId), [categories, type, keptCategoryId]);
 
-  // Keep the category valid for the type, except on a loan payment, which keeps the loan's own.
-  if (!loanLinked) {
+  // Keep the category valid for the type, once the categories are read; except on a loan payment,
+  // which keeps the loan's own.
+  if (categoriesQuery.isSuccess && !reading && !loanLinked) {
     if (offeredCategories.length === 0) {
       if (categoryId !== null) setCategoryId(null);
     } else if (categoryId === null || !offeredCategories.some((c) => c.id === categoryId)) {
@@ -182,6 +191,8 @@ export function useTransactionForm({ transactionId, initialKind = 'expense', ini
   }
 
   const account = accounts.find((a) => a.id === accountId) ?? null;
+  // A loan's payment stays in the loan's currency: its amount is counted against the loan.
+  const offeredAccounts = useMemo(() => (loan ? repaymentAccounts(accounts, loan) : accounts), [loan, accounts]);
   // The same rule Home uses for its Transfer tile: same currency, compatible kinds, never itself.
   const destinations = useMemo(() => (type === 'TR' && account ? transferDestinations(account, accounts) : []), [type, account, accounts]);
 
@@ -284,7 +295,7 @@ export function useTransactionForm({ transactionId, initialKind = 'expense', ini
     repeat,
     setRepeat: touch(setRepeat),
 
-    accounts,
+    offeredAccounts,
     destinations,
     offeredCategories,
     people,

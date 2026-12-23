@@ -54,12 +54,13 @@ export class IAPService {
     try {
       const success = await IAP.initConnection();
       this._isInitialized = !!success;
-      return this._isInitialized;
     } catch (error) {
       LoggerService.error('IAP', 'Bridge connection failed', error instanceof Error ? error.message : error);
-      this._initPromise = null;
-      return false;
+      this._isInitialized = false;
     }
+    // A failed attempt is not remembered, however it failed: the next call tries again.
+    if (!this._isInitialized) this._initPromise = null;
+    return this._isInitialized;
   }
 
   /**

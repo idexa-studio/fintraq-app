@@ -16,10 +16,12 @@ export const isKind = (value: unknown): value is Kind => (KINDS as readonly unkn
 
 /**
  * The categories offered for a type: the user's own first, system catch-alls
- * ("Others") last, where a fallback belongs.
+ * ("Others") last, where a fallback belongs. `keptId` is the category a saved
+ * entry already has, offered even if it has since been taken off this type, so
+ * opening an old entry never changes it.
  */
-export const categoriesFor = (categories: readonly Category[], type: TransactionType): Category[] =>
-  categories.filter((c) => c.type.split(',').includes(type)).sort((a, b) => Number(a.isSystem) - Number(b.isSystem));
+export const categoriesFor = (categories: readonly Category[], type: TransactionType, keptId: number | null = null): Category[] =>
+  categories.filter((c) => c.id === keptId || c.type.split(',').includes(type)).sort((a, b) => Number(a.isSystem) - Number(b.isSystem));
 
 /** The category a new entry starts on: the first real one, not the catch-all. */
 export const defaultCategoryId = (offered: readonly Category[]): number | null => (offered.find((c) => !c.isSystem) ?? offered[0])?.id ?? null;
@@ -62,7 +64,8 @@ export function blockerOf(state: FormState, repaymentLimit?: number): Blocker | 
   if (state.accountId == null) return 'account';
   if (state.type === 'TR' && (state.toAccountId == null || state.toAccountId === state.accountId)) return 'destination';
   if (state.categoryId == null) return 'category';
-  if (repaymentLimit !== undefined && state.amount > repaymentLimit) return 'repaymentTooHigh';
+  // Compared in whole cents, so an amount equal to what is owed is never refused over a rounding crumb.
+  if (repaymentLimit !== undefined && Math.round(state.amount * 100) > Math.round(repaymentLimit * 100)) return 'repaymentTooHigh';
   return null;
 }
 

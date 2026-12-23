@@ -61,7 +61,12 @@ describe('changing an item', () => {
     expect(changedRuleOf(stopped, payment, monthly, next, '2026-11-15')).toMatchObject({ accountId: 1, nextDue: '2026-12-01' });
   });
 
-  it('leaves a waiting item waiting: only a stopped one lets days go', () => {
+  it('carries an ended item given a later end on from after today, not from when it ended', () => {
+    const ended = rule({ mode: 'add', ends: 'date', endDate: '2026-08-15' });
+    expect(changedRuleOf(ended, payment, { ...monthly, mode: 'add', ends: 'never' }, next, '2026-11-15')).toMatchObject({ ends: 'never', nextDue: '2026-12-01' });
+  });
+
+  it('leaves a waiting item waiting: only a stopped or ended one lets days go', () => {
     expect(changedRuleOf(rule(), payment, monthly, next, '2026-11-15')).toMatchObject({ nextDue: '2026-09-01' });
   });
 });

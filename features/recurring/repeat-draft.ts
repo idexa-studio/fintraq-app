@@ -1,6 +1,6 @@
 import type { NewRecurringRule, RecurringRule } from '@/data/repositories/recurring';
 import type { Cadence, RepeatEnd, RepeatMode } from '@/shared/calc/recurrence';
-import { firstDue, rescheduled, resumedNextDue, stoppedBecause } from '@/shared/calc/recurrence';
+import { firstDue, hasEnded, rescheduled, resumedNextDue, stoppedBecause } from '@/shared/calc/recurrence';
 import { format } from 'date-fns';
 
 /** "Repeat" as chosen on the entry form: not at all, or how often, what happens on its day, and when it ends. */
@@ -69,18 +69,20 @@ export function newRuleOf(payment: RulePayment, draft: RepeatDraft & { cadence: 
 /**
  * An item after it is changed on the entry form, where `when` is its next day and time. Only what
  * it makes from now on changes. A new day or cadence starts it again from that day. A stopped item
- * pointed at another account or category carries on from its next day after today, as a resumed
- * one does: what fell while it could not run is let go, never made all at once.
+ * pointed at another account or category, or an ended one given a later end, carries on from its
+ * next day after today, as a resumed one does: what fell while it was not running is let go, never
+ * made all at once.
  */
 export function changedRuleOf(rule: RecurringRule, payment: RulePayment, draft: RepeatDraft & { cadence: Cadence }, when: Date, today: string): Partial<NewRecurringRule> {
   const day = dayOf(when);
   const moved = rescheduled(rule, { cadence: draft.cadence, day });
-  const repaired = stoppedBecause(rule) !== null && moved.nextDue === rule.nextDue && moved.nextDue < today;
+  const wasRunning = stoppedBecause(rule) === null && !hasEnded(rule);
+  const revived = !wasRunning && moved.nextDue === rule.nextDue && moved.nextDue < today;
   return {
     ...payment,
     toAccountId: payment.type === 'TR' ? payment.toAccountId : null,
     ...moved,
-    ...(repaired ? { nextDue: resumedNextDue(moved, today) } : {}),
+    ...(revived ? { nextDue: resumedNextDue(moved, today) } : {}),
     time: timeOf(when),
     mode: draft.mode,
     ...endOf(draft),
