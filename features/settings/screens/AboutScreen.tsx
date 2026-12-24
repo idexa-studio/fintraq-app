@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 
 /** Where the people who make Fintraq can be found. */
-const MAKER_SITE = 'https://idexa.app';
+const MAKER_SITE = 'https://idexa.in';
 
 /**
  * What Fintraq is for, who makes it, and what it does with what it knows:
