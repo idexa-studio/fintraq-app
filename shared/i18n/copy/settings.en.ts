@@ -100,7 +100,7 @@ export default {
       hint: 'The people to tell when something is wrong',
       name: 'Idexa',
       line: 'Fintraq is made by Idexa',
-      site: 'Visit idexa.app',
+      site: 'Visit idexa.in',
     },
     print: {
       title: 'The fine print',

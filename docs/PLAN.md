@@ -33,13 +33,13 @@ Marks: `[ ]` to do · `[x]` done · `[~]` in progress · `[!]` blocked (say on w
 | G | Release 1: the redesign | 48 | 16 | In progress |
 | H | Version 2.1: budgets | 45 | 36 | In progress |
 | I | Release 2.1.0: repeating items | 34 | 26 | In progress |
-| J | Version 2.3: goals and the net worth trend | 37 | 11 | In progress |
+| J | Version 2.3: goals and the net worth trend | 41 | 13 | In progress |
 | K | Version 2.4: safe to spend and the monthly statement | 18 | 0 |  |
 | L | iPhone on the App Store | 8 | 0 |  |
 | M | To reconsider after 2.4 | 4 | 0 |  |
 | N | Every screen size | 37 | 26 | In progress |
 | O | Release 2.1.0: spendable balance | 12 | 11 | In progress |
-| P | Release 2.1.0: build and Play Console | 8 | 2 | In progress |
+| P | Release 2.1.0: build and Play Console | 8 | 3 | In progress |
 | Q | Release 2.1.0: what customers reported | 6 | 6 | Complete |
 | R | Organic growth (alongside) | 9 | 2 | In progress |
 
@@ -756,7 +756,7 @@ the App Store (L).
 - [ ] P1.03 Play's "deprecated edge-to-edge APIs": the calls are in React Native's `StatusBarModule` and in `react-native-screens`, not in Fintraq. Take the Expo SDK 57 patch updates (`npx expo install --check`; 57.0.30 was out on 2026-10-21) and recheck in Play Console after 2.1.0. No patching of the libraries
   - Patch updates taken 2026-10-21: expo 57.0.30 and ten of its packages (router, notifications, splash screen, updates and others); `expo install --check` says up to date, all checks pass. Not yet run on a phone: the dev builds on the Samsung and the Honor carry the old native code, so they want rebuilding before they show these, and Metro restarting. The Play Console recheck waits for 2.1.0
 - [ ] P1.04 Play's "bitmap downsampling": Fintraq draws no bitmaps (icons and art are vector), so nothing in the app to change; recheck in Play Console after 2.1.0
-- [~] P1.05 The production build made by GitHub when a version tag is pushed (`.github/workflows/production-build.yml`), signed with the key kept on Expo; uploading to Play stays by hand. Asked for by the owner, 2026-12-23. Open until its first run gives an `.aab` that Play accepts
+- [x] P1.05 The production build made by GitHub when a version tag is pushed (`.github/workflows/production-build.yml`), signed with the key kept on Expo; uploading to Play stays by hand. Asked for by the owner, 2026-12-23. Open until its first run gives an `.aab` that Play accepts
 - [x] P2.01 Version 2.1.0 in `app.json` and `package.json`; release notes in `update-note.txt` (15 locales, 500 characters)
   - 2026-10-21: version 2.1.0 (the build number comes from EAS); notes for repeating items, Upcoming, the spendable balance and small phones in the 15 store languages, the longest 488 characters. Korean and Russian are store languages only and were translated for the notes
 - [ ] P2.02 Owner: upload, staged rollout, go or no-go at each step
@@ -1054,6 +1054,16 @@ J4.11. The first four can cost a user money or records, so 2.2.0 waits for them.
 - [x] J4.12 The amount field kept a pasted "+", "−", "×" or "÷" it cannot work out
 - [ ] J4.13 A loan's payments with no note are saved as English words ("Loan given") in every language. Blank and named by the screen instead, with old ones cleared
 - [ ] J4.14 Deleting a loan leaves its payments, which then count as ordinary spending and income in Home, Insights and budgets. Owner: whether they should
+
+### J5. Google Play's rejection of 2.2.0 (build 78, 2026-12-24)
+
+Two findings: the Personal Loans policy (a permission it forbids) and an inaccurate Financial features
+declaration. The version stays 2.2.0, which never reached the public.
+
+- [~] J5.01 `WRITE_EXTERNAL_STORAGE`, which `expo-file-system` adds by itself, is blocked in `app.json` beside `READ_EXTERNAL_STORAGE`, and a test keeps every such permission out. Saving a CSV goes through Android's own folder picker, which needs neither. Build 81's manifest was read on 2026-12-24 and the permission is gone. Open until a CSV is saved on a phone
+- [x] J5.02 The Financial features declaration in Play Console said Fintraq has no financial features; corrected and sent for review with build 81 on 2026-12-24, naming what it does under "Other": records kept by hand, no loans offered or arranged
+- [~] J5.03 `idexa.app` is no longer Idexa's (its name servers are a parking service), so About links to `idexa.in`, in all thirteen languages. The privacy and terms addresses in Remote Config (`privacyUrlConfig`, `termsUrlConfig`) were changed to `idexa.in` on 2026-12-24. Open: `platform/config/api.ts`, which nothing uses and still names the old domain
+- [x] J5.04 The next build numbered above 80, which `latestVersionConfig` has announced since October, so that the update notice reaches everyone (2.2.0 is build 81)
 
 ---
 
