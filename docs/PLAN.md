@@ -33,7 +33,7 @@ Marks: `[ ]` to do · `[x]` done · `[~]` in progress · `[!]` blocked (say on w
 | G | Release 1: the redesign | 48 | 16 | In progress |
 | H | Version 2.1: budgets | 45 | 36 | In progress |
 | I | Release 2.1.0: repeating items | 34 | 26 | In progress |
-| J | Version 2.3: goals and the net worth trend | 41 | 13 | In progress |
+| J | Version 2.3: goals and the net worth trend | 42 | 14 | In progress |
 | K | Version 2.4: safe to spend and the monthly statement | 18 | 0 |  |
 | L | iPhone on the App Store | 8 | 0 |  |
 | M | To reconsider after 2.4 | 4 | 0 |  |
@@ -1060,10 +1060,11 @@ J4.11. The first four can cost a user money or records, so 2.2.0 waits for them.
 Two findings: the Personal Loans policy (a permission it forbids) and an inaccurate Financial features
 declaration. The version stays 2.2.0, which never reached the public.
 
-- [~] J5.01 `WRITE_EXTERNAL_STORAGE`, which `expo-file-system` adds by itself, is blocked in `app.json` beside `READ_EXTERNAL_STORAGE`, and a test keeps every such permission out. Saving a CSV goes through Android's own folder picker, which needs neither. Build 81's manifest was read on 2026-12-24 and the permission is gone. Open until a CSV is saved on a phone
+- [x] J5.01 `WRITE_EXTERNAL_STORAGE`, which `expo-file-system` adds by itself, is blocked in `app.json` beside `READ_EXTERNAL_STORAGE`, and a test keeps every such permission out. Saving a CSV goes through Android's own folder picker, which needs neither. Build 81's manifest was read on 2026-12-24 and the permission is gone. A CSV was saved from build 81 on Android 9 and 15 emulators the same day
 - [x] J5.02 The Financial features declaration in Play Console said Fintraq has no financial features; corrected and sent for review with build 81 on 2026-12-24, naming what it does under "Other": records kept by hand, no loans offered or arranged
 - [~] J5.03 `idexa.app` is no longer Idexa's (its name servers are a parking service), so About links to `idexa.in`, in all thirteen languages. The privacy and terms addresses in Remote Config (`privacyUrlConfig`, `termsUrlConfig`) were changed to `idexa.in` on 2026-12-24. Open: `platform/config/api.ts`, which nothing uses and still names the old domain
 - [x] J5.04 The next build numbered above 80, which `latestVersionConfig` has announced since October, so that the update notice reaches everyone (2.2.0 is build 81)
+- [ ] J5.05 On Android 9 (seen on an emulator, 2026-12-24) "Restore from a file" shows a backup in Downloads greyed out: that Android does not know `.json` as `application/json`, the only type `chooseBackupFile` asks for. 2.1.0 asks the same way. Android 15 restores it
 
 ---
 
