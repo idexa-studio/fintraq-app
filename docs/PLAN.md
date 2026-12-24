@@ -1061,8 +1061,8 @@ Two findings: the Personal Loans policy (a permission it forbids) and an inaccur
 declaration. The version stays 2.2.0, which never reached the public.
 
 - [~] J5.01 `WRITE_EXTERNAL_STORAGE`, which `expo-file-system` adds by itself, is blocked in `app.json` beside `READ_EXTERNAL_STORAGE`, and a test keeps every such permission out. Saving a CSV goes through Android's own folder picker, which needs neither. Open until the new build's manifest is read and a CSV is saved on a phone
-- [ ] J5.02 The Financial features declaration in Play Console said Fintraq has no financial features; it should name what it does under "Other": records kept by hand, no loans offered or arranged
-- [~] J5.03 `idexa.app` is no longer Idexa's (its name servers are a parking service), so About links to `idexa.in`, in all thirteen languages. Open: the privacy and terms addresses in Remote Config (`privacyUrlConfig`, `termsUrlConfig`), and `platform/config/api.ts`, which nothing uses and still names the old domain
+- [~] J5.02 The Financial features declaration in Play Console said Fintraq has no financial features; saved on 2026-12-24, to be sent with the new build, naming what it does under "Other": records kept by hand, no loans offered or arranged
+- [~] J5.03 `idexa.app` is no longer Idexa's (its name servers are a parking service), so About links to `idexa.in`, in all thirteen languages. The privacy and terms addresses in Remote Config (`privacyUrlConfig`, `termsUrlConfig`) were changed to `idexa.in` on 2026-12-24. Open: `platform/config/api.ts`, which nothing uses and still names the old domain
 - [ ] J5.04 The next build numbered above 80, which `latestVersionConfig` has announced since October, so that the update notice reaches everyone (`eas build:version:set`)
 
 ---
